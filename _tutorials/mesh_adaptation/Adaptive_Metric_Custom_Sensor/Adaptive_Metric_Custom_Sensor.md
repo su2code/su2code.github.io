@@ -189,6 +189,8 @@ Figure (5): Cell sizes and stretching requested by the Mach metric of the same r
 
 #### Comparison
 
-The total pressure is constant outside of the boundary layers and the wake (Figure 1), so the total pressure metric requests the highest vertex density along the wall, especially near the leading edge, and in the wake (Figure 2). There, the ellipses are strongly stretched along the flow (Figure 4). Away from the airfoil, the total pressure is nearly constant, so its recovered Hessian is small and noisy, resulting in a requested density that is low but irregular, and ellipses that are large and randomly oriented.
+The total pressure is nearly constant outside of the boundary layer and the wake regions (Figure 1), so the recovered Hessian is small and noisy, resulting in a requested density that is low but irregular (Figure 2). The corresponding large, randomly oriented ellipses are hidden in Figures 4 and 5 by the MIN_DENSITY filter.
 
-The Mach metric (Figures 3 and 5) also refines the wall and the wake, with sizing tensors stretched along the flow, as well as in the vicinity of the shocks.
+The total pressure metric requests the highest vertex density along the wall, especially near the leading edge, and in the wake (Figure 2), with ellipses strongly stretched along the flow (Figure 4). The shocks are also targeted for refinement, even though the total pressure only drops slightly across them. This is because the $$L^p$$-norm normalized metric depends on the distribution of the Hessian over the entire domain rather than on its magnitude, and even a small jump can give a relatively large recovered Hessian.
+
+The Mach metric (Figures 3 and 5) also refines the wall and the wake, with sizing tensors stretched along the flow. It refines in the vicinity of the shocks more strongly than the total pressure metric, since the Mach number jumps much more across them.
