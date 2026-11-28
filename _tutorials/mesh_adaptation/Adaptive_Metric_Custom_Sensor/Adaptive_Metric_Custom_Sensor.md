@@ -165,7 +165,7 @@ The volume file `flow.vtu` contains `Sensor_Total_pressure`, `Gradient_Total_pre
 
 ### Visualizing the Metric
 
-Follow the [ParaView steps of the built-in sensor tutorial](/tutorials/Adaptive_Metric_Builtin_Sensors/#visualizing-the-metric-in-paraview), with `AdaptiveMetric_Total_pressure` or `AdaptiveMetric_Mach` in the Calculator expression for the vertex density, and `SENSOR = "Total_pressure"` in `size_ellipses_2d.py` for the ellipses. Figures 4 and 5 also use `MIN_DENSITY = 100` in the script, which skips the vertices whose requested vertex density is below 100, i.e. the large, randomly oriented ellipses far from the airfoil.
+Follow the [ParaView steps of the built-in sensor tutorial](/tutorials/Adaptive_Metric_Builtin_Sensors/#visualizing-the-metric-in-paraview), with `AdaptiveMetric_Total_pressure` or `AdaptiveMetric_Mach` in the Calculator expression for the vertex density, and `SENSOR = "Total_pressure"` in `size_ellipses_2d.py` for the ellipses. For Figures 4 and 5, `MIN_DENSITY` is also set to 100 in the script, which skips the vertices whose requested vertex density is below 100, i.e. the large, randomly oriented ellipses far from the airfoil.
 
 #### Requested vertex density
 
