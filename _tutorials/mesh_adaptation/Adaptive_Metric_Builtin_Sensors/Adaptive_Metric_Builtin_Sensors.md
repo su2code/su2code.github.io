@@ -36,7 +36,10 @@ The following sections explain the configuration, run the case and visualize the
 
 A metric field is a symmetric positive definite tensor $$\mathcal{M}$$ at every point. It prescribes the mesh that a remesher should build, a mesh that is unit in the metric: its eigenvectors are the directions of the cells, and its eigenvalues $$\lambda_i$$ give the requested cell sizes $$h_i = \lambda_i^{-1/2}$$ along them. SU2 computes, for each *sensor* field $$u$$, the metric that minimizes the $$L^p$$-norm of the interpolation error of $$u$$ for a target complexity $$\mathcal{N}$$ (approximately the number of vertices):
 
-$$\mathcal{M}(\mathbf{x}) = \left( \frac{\mathcal{N}}{G} \right)^{2/d} \left( \det \lvert \mathcal{H}(\mathbf{x}) \rvert \right)^{-\frac{1}{2p+d}} \lvert \mathcal{H}(\mathbf{x}) \rvert, \qquad G = \int_\Omega \left( \det \lvert \mathcal{H}(\mathbf{x}) \rvert \right)^{\frac{p}{2p+d}} d\mathbf{x},$$
+$$\begin{aligned}
+\mathcal{M}(\mathbf{x}) &= \left( \frac{\mathcal{N}}{G} \right)^{2/d} \left( \det \lvert \mathcal{H}(\mathbf{x}) \rvert \right)^{-\frac{1}{2p+d}} \lvert \mathcal{H}(\mathbf{x}) \rvert, \\
+G &= \int_\Omega \left( \det \lvert \mathcal{H}(\hat{\mathbf{x}}) \rvert \right)^{\frac{p}{2p+d}} d\hat{\mathbf{x}},
+\end{aligned}$$
 
 where $$\lvert \mathcal{H} \rvert$$ is the absolute value of the Hessian of the sensor and $$d$$ the number of dimensions. See [Metric-Based Anisotropic Mesh Adaptation](/docs_v7/Metric-Based-Mesh-Adaptation/) for the theory and [Adaptive Metric](/docs_v7/Adaptive-Metric/) for all options.
 

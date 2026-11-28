@@ -5,7 +5,7 @@ permalink: /docs_v7/Metric-Based-Mesh-Adaptation/
 
 | Solver | Version |
 | --- | --- |
-| `EULER`, `NAVIER_STOKES`, `RANS`, `INC_EULER`, `INC_NAVIER_STOKES`, `INC_RANS` | develop |
+| `EULER`, `NAVIER_STOKES`, `RANS`, `INC_EULER`, `INC_NAVIER_STOKES`, `INC_RANS` | 8.6.0 |
 
 This page summarizes the theory behind the adaptive metric that SU2 computes for anisotropic mesh adaptation. For the options and output fields, see the [Adaptive Metric](../Adaptive-Metric/) user guide. For worked examples, see the tutorials [Adaptive Metric with Built-In Sensors](/tutorials/Adaptive_Metric_Builtin_Sensors/) and [Adaptive Metric with a Custom Sensor](/tutorials/Adaptive_Metric_Custom_Sensor/).
 
@@ -27,13 +27,17 @@ See [Limitations](../Adaptive-Metric/#limitations) in the user guide for the sup
 
 ## Metric Fields
 
-Anisotropic mesh adaptation uses a continuous analog of the mesh: a Riemannian metric field $$\mathbf{M} = (\mathcal{M}(\mathbf{x}))_{\mathbf{x} \in \Omega}$$, which defines a symmetric positive definite $$d \times d$$ tensor $$\mathcal{M}(\mathbf{x})$$ at every point of the domain $$\Omega$$, with $$d = 2$$ or $$3$$ (Loseille and Alauzet, 2011a). A metric-based remesher generates a mesh that is *unit* in this metric, i.e. all its edges have unit length, and all its elements unit volume, when measured with $$\mathcal{M}$$. The length of an edge $$\mathbf{ab}$$ is
+Anisotropic mesh adaptation uses a continuous analog of the mesh: a Riemannian metric field $$\mathbf{M} = (\mathcal{M}(\mathbf{x}))_{\mathbf{x} \in \Omega}$$, which defines a symmetric positive definite $$d \times d$$ tensor $$\mathcal{M}(\mathbf{x})$$ at every point of the domain $$\Omega$$, with $$d = 2$$ or $$3$$. A metric-based remesher generates a mesh that is *unit* in this metric, i.e. all its edges have unit length, and all its elements unit volume, when measured with $$\mathcal{M}$$. The length of an edge $$\mathbf{ab}$$ is
 
 $$\ell_\mathcal{M}(\mathbf{ab}) = \int_0^1 \sqrt{\mathbf{ab}^T \, \mathcal{M}(\mathbf{a} + t\,\mathbf{ab}) \, \mathbf{ab}} \; dt .$$
 
 Since $$\mathcal{M}$$ is symmetric positive definite, it can be diagonalized in an orthonormal basis:
 
-$$\mathcal{M} = \mathcal{Q} \Lambda \mathcal{Q}^T, \qquad \Lambda = \mathrm{diag}(\lambda_1, \dots, \lambda_d), \qquad h_i = \lambda_i^{-1/2} .$$
+$$\begin{aligned}
+\mathcal{M} &= \mathcal{Q} \Lambda \mathcal{Q}^T, \\
+\Lambda &= \mathrm{diag}(\lambda_1, \dots, \lambda_d), \\
+h_i &= \lambda_i^{-1/2} .
+\end{aligned}$$
 
 The eigenvectors (the columns of $$\mathcal{Q}$$) are the directions of the requested elements, and $$h_i$$ are the requested element sizes along them. The metric is therefore inversely proportional to the square of the sizing field: the size tensor $$\mathcal{M}^{-1/2} = \mathcal{Q} \Lambda^{-1/2} \mathcal{Q}^T$$ maps the unit ball of the Euclidean space onto the unit ball of $$\mathcal{M}$$, an ellipse (ellipsoid in 3D) with semi-axes $$h_i$$. A unit mesh in the metric space is thus an anisotropic mesh with these sizes and directions in the physical space.
 
@@ -41,7 +45,7 @@ The integral of the mesh density $$\sqrt{\det \mathcal{M}}$$ over the domain is 
 
 $$\mathcal{C}(\mathbf{M}) = \int_\Omega \sqrt{\det \mathcal{M}(\mathbf{x})} \; d\mathbf{x},$$
 
-the continuous analog of the number of vertices: the number of vertices of a unit mesh is approximately proportional to $$\mathcal{C}(\mathbf{M})$$.
+the continuous analog of the number of vertices. In a unit mesh, the number of vertices is approximately proportional to $$\mathcal{C}(\mathbf{M})$$.
 
 ## Optimal Metric
 
@@ -53,11 +57,18 @@ with $$c_2 = 1/8$$ and $$c_3 = 1/10$$. Here, $$\lvert \mathcal{H} \rvert$$ is th
 
 The optimal metric minimizes the $$L^p$$-norm of this error for a target complexity $$\mathcal{N}$$:
 
-$$\mathbf{M}_{L^p} = \underset{\mathbf{M}}{\mathrm{argmin}} \; E_{L^p}(\mathbf{M}) = \left( \int_\Omega e_\mathbf{M}(\mathbf{x})^p \, d\mathbf{x} \right)^{1/p} \qquad \text{subject to} \qquad \mathcal{C}(\mathbf{M}) = \mathcal{N} .$$
+$$\begin{aligned}
+\mathbf{M}_{L^p} = \underset{\mathbf{M}}{\mathrm{argmin}} \; & E_{L^p}(\mathbf{M}) = \left( \int_\Omega e_\mathbf{M}(\mathbf{x})^p \, d\mathbf{x} \right)^{1/p} \\
+\text{subject to} \; & \mathcal{C}(\mathbf{M}) = \mathcal{N} .
+\end{aligned}$$
 
 The complexity constraint prevents the trivial solution of vanishing element sizes, and prescribes the target number of vertices of the adapted mesh. The problem is solved by a calculus of variations, and its unique solution is given by (Loseille and Alauzet, 2011b)
 
-$$\mathcal{M}_{L^p}(\mathbf{x}) = \left( \frac{\mathcal{N}}{G} \right)^{2/d} D(\mathbf{x}) \, \lvert \mathcal{H}(\mathbf{x}) \rvert, \qquad D(\mathbf{x}) = \left( \det \lvert \mathcal{H}(\mathbf{x}) \rvert \right)^{-\frac{1}{2p+d}}, \qquad G = \int_\Omega \left( \det \lvert \mathcal{H}(\mathbf{x}) \rvert \right)^{\frac{p}{2p+d}} d\mathbf{x} .$$
+$$\begin{aligned}
+\mathcal{M}_{L^p}(\mathbf{x}) &= \left( \frac{\mathcal{N}}{G} \right)^{2/d} D(\mathbf{x}) \, \lvert \mathcal{H}(\mathbf{x}) \rvert, \\
+D(\mathbf{x}) &= \left( \det \lvert \mathcal{H}(\mathbf{x}) \rvert \right)^{-\frac{1}{2p+d}}, \\
+G &= \int_\Omega \left( \det \lvert \mathcal{H}(\hat{\mathbf{x}}) \rvert \right)^{\frac{p}{2p+d}} d\hat{\mathbf{x}} .
+\end{aligned}$$
 
 The optimal metric is aligned with the eigenvectors of $$\lvert \mathcal{H} \rvert$$ and has the same anisotropy. The local term $$D$$ accounts for the sensitivity of the $$L^p$$-norm, and the global term $$G$$ enforces the complexity constraint. The corresponding error converges at second order with respect to the complexity, $$E_{L^p}(\mathbf{M}_{L^p}) \leq C \mathcal{N}^{-2/d}$$. As $$p \to \infty$$, the metric tends to the one that controls the error in the $$L^\infty$$ norm, which equidistributes the error and focuses on the largest scales of the solution; smaller values of $$p$$ also capture its weaker features.
 
@@ -69,7 +80,10 @@ $$\mathcal{H}_{kl} = \frac{1}{2 \lvert \Omega_i \rvert} \sum_f \left[ \left( \fr
 
 where $$\mathbf{n}_f$$ is the area-weighted normal of face $$f$$. The absolute value is obtained from the eigendecomposition $$\mathcal{H} = \mathcal{Q} \Lambda \mathcal{Q}^T$$:
 
-$$\lvert \mathcal{H} \rvert = \mathcal{Q} \, \lvert \Lambda \rvert \, \mathcal{Q}^T, \qquad \lvert \Lambda \rvert = \mathrm{diag}\left( \max(\lvert \lambda_1 \rvert, \epsilon), \dots, \max(\lvert \lambda_d \rvert, \epsilon) \right),$$
+$$\begin{aligned}
+\lvert \mathcal{H} \rvert &= \mathcal{Q} \, \lvert \Lambda \rvert \, \mathcal{Q}^T, \\
+\lvert \Lambda \rvert &= \mathrm{diag}\left( \max(\lvert \lambda_1 \rvert, \epsilon), \dots, \max(\lvert \lambda_d \rvert, \epsilon) \right),
+\end{aligned}$$
 
 where $$\epsilon$$ is a small lower bound on the eigenvalues, so that $$\lvert \mathcal{H} \rvert$$, and therefore the metric, is symmetric positive definite by construction.
 
@@ -81,7 +95,10 @@ $$\mathcal{H}^i(\mathbf{x}) = \int_{\mathcal{S}^i} \lvert \mathcal{H}(\mathbf{x}
 
 which is approximated with the trapezoidal rule over the time steps of the sub-interval. With a constant time step and sub-intervals of equal length, minimizing the space-time interpolation error for an average spatial complexity $$\mathcal{N}$$ per sub-interval gives
 
-$$\mathcal{M}^i(\mathbf{x}) = \left( \frac{T \mathcal{N}}{G} \right)^{2/d} \left( \det \mathcal{H}^i(\mathbf{x}) \right)^{-\frac{1}{2p+d}} \mathcal{H}^i(\mathbf{x}), \qquad G = \sum_{j=0}^{T-1} \int_\Omega \left( \det \mathcal{H}^j(\mathbf{x}) \right)^{\frac{p}{2p+d}} d\mathbf{x} .$$
+$$\begin{aligned}
+\mathcal{M}^i(\mathbf{x}) &= \left( \frac{T \mathcal{N}}{G} \right)^{2/d} \left( \det \mathcal{H}^i(\mathbf{x}) \right)^{-\frac{1}{2p+d}} \mathcal{H}^i(\mathbf{x}), \\
+G &= \sum_{j=0}^{T-1} \int_\Omega \left( \det \mathcal{H}^j(\hat{\mathbf{x}}) \right)^{\frac{p}{2p+d}} d\hat{\mathbf{x}} .
+\end{aligned}$$
 
 The global term now involves all sub-intervals, so the metric of any sub-interval can only be normalized once the whole simulation has been computed. The complexity allocated to each sub-interval is proportional to its contribution to G, so sub-intervals whose solution is harder to resolve get more vertices. For T = 1, this is the optimal metric of the previous section, applied to the time-integrated Hessian.
 
