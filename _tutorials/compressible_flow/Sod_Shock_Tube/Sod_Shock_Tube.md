@@ -36,6 +36,9 @@ The folder also contains the Python scripts that generate these files and post-p
 - [make_ic.py](https://github.com/su2code/Tutorials/tree/master/compressible_flow/Sod_Shock_Tube/make_ic.py): writes the initial condition for a given mesh
 - [compare_exact.py](https://github.com/su2code/Tutorials/tree/master/compressible_flow/Sod_Shock_Tube/compare_exact.py): computes the exact solution and compares it with the SU2 result
 - [run_study.py](https://github.com/su2code/Tutorials/tree/master/compressible_flow/Sod_Shock_Tube/run_study.py) and [plot_study.py](https://github.com/su2code/Tutorials/tree/master/compressible_flow/Sod_Shock_Tube/plot_study.py): repeat the case for several schemes, limiters and meshes, and plot the comparison
+- [plot_overview.py](https://github.com/su2code/Tutorials/tree/master/compressible_flow/Sod_Shock_Tube/plot_overview.py): draws the setup sketch, the mesh and the contour plots shown on this page
+
+The file `solution_flow_00990.csv` is the solution at time step 990. It is not needed for the tutorial: the SU2 regression tests restart from it and run only the last 10 time steps.
 
 ## Tutorial
 
@@ -66,6 +69,9 @@ The classic non-dimensional Sod states are used here, converted to SI units with
 | Velocity | 0 m/s | 0 m/s |
 | Temperature ($$T = p/\rho R$$) | 348.432 K | 278.746 K |
 
+![Sod shock tube setup](../../tutorials_files/compressible_flow/Sod_Shock_Tube/images/sod_setup.png)
+Figure (2): The shock tube at $$t = 0$$: the two initial states, the diaphragm and the boundary markers of the mesh.
+
 The simulation runs until the non-dimensional time $$t = 0.2$$, which in SI units is
 
 $$
@@ -77,6 +83,9 @@ At this time the waves are well separated but none has reached the ends of the t
 ### Mesh Description
 
 SU2 always solves on a 2D (or 3D) mesh, so the one-dimensional tube is represented by a thin strip: 400 square quadrilateral cells along $$x$$, and a single cell in $$y$$. Each cell is 2.5 mm wide, and the mesh has 401 × 2 = 802 points. The four boundary markers are `left` and `right` (the closed ends of the tube) and `lower` and `upper` (the sides of the strip).
+
+![Sod shock tube mesh](../../tutorials_files/compressible_flow/Sod_Shock_Tube/images/sod_mesh.png)
+Figure (3): Top: the whole mesh, with the $$y$$ direction stretched so that the strip is visible; the shaded band is shown below. Bottom: close-up of the 16 cells around the diaphragm, at the true aspect ratio. SU2 stores the solution at the mesh points (dots).
 
 The mesh is written by `make_mesh.py`, which takes the number of cells as an argument. This makes it easy to repeat the case on coarser or finer meshes:
 
@@ -222,6 +231,17 @@ and plots the four flow variables against the exact solution (Figure 1). With th
 - The **rarefaction** is reproduced closely, with slight rounding of its corners.
 - Small undershoots remain just after the contact (1.4 %) and the shock (2.9 %). The Venkatakrishnan-type limiters are smooth, and they allow small over- and undershoots in exchange for not clipping smooth extrema.
 
+![Density contours](../../tutorials_files/compressible_flow/Sod_Shock_Tube/images/sod_contour.png)
+Figure (4): Density contours. Top: the density field on the strip at $$t_{end}$$. Bottom: the density at every point and time step, in the $$x$$-$$t$$ plane, with the exact paths of the rarefaction head and tail, the contact and the shock (white lines).
+
+The contour plot on the strip is uniform in $$y$$, which confirms that the symmetry boundaries keep the flow one-dimensional. The $$x$$-$$t$$ diagram shows the structure of the whole solution at once. All waves start from the diaphragm at $$t = 0$$ and travel at constant speed, so they appear as straight lines: the rarefaction is a fan between its head and its nearly vertical tail, and the contact and the shock move to the right. The computed density follows the exact wave paths at all times. To make this figure, run
+
+```
+python3 plot_overview.py
+```
+
+which runs the case once more in the folder `xt/`, with a restart file written every 10 time steps, and saves `sod_setup.png`, `sod_mesh.png` and `sod_contour.png`.
+
 ### Comparing Schemes, Limiters and Meshes
 
 Because the exact solution is known, this case is a convenient test bench for the numerical settings. The scripts `run_study.py` and `plot_study.py` in the tutorial folder repeat the simulation for every combination shown below and produce the figures in this section. Each run takes a few seconds. On every mesh the time step is scaled with the cell size, so all runs use the same CFL number.
@@ -229,7 +249,7 @@ Because the exact solution is known, this case is a convenient test bench for th
 #### Convective schemes
 
 ![Convective schemes](../../tutorials_files/compressible_flow/Sod_Shock_Tube/images/study_schemes.png)
-Figure (2): Density near the rarefaction tail, the contact and the shock, and velocity near the shock, for five convective schemes on 400 cells. The upwind schemes use MUSCL with the Venkatakrishnan-Wang limiter.
+Figure (5): Density near the rarefaction tail, the contact and the shock, and velocity near the shock, for five convective schemes on 400 cells. The upwind schemes use MUSCL with the Venkatakrishnan-Wang limiter.
 
 | Scheme | ROE | HLLC | AUSM | SLAU2 | JST |
 |---|---|---|---|---|---|
@@ -240,7 +260,7 @@ The four upwind schemes (`ROE`, `HLLC`, `AUSM`, `SLAU2`) give nearly identical r
 #### Slope limiters
 
 ![Slope limiters](../../tutorials_files/compressible_flow/Sod_Shock_Tube/images/study_limiters.png)
-Figure (3): The same regions for ROE with MUSCL and five choices of slope limiter, on 400 cells.
+Figure (6): The same regions for ROE with MUSCL and five choices of slope limiter, on 400 cells.
 
 | Limiter | none | `VAN_ALBADA_EDGE` | `VENKATAKRISHNAN` | `BARTH_JESPERSEN` | `VENKATAKRISHNAN_WANG` |
 |---|---|---|---|---|---|
@@ -257,21 +277,21 @@ The Venkatakrishnan limiter contains a threshold $$\varepsilon$$: where the diff
 In this tutorial the variables are dimensional, with pressures of order $$10^4$$ Pa, so $$\varepsilon^2 = 1.25 \times 10^{-4}$$ is negligible and plain `VENKATAKRISHNAN` behaves almost exactly like Barth-Jespersen. With ROE this works well. With HLLC or AUSM, however, it produces a sawtooth behind the tail of the rarefaction, where the exact solution is constant:
 
 ![Limiter threshold](../../tutorials_files/compressible_flow/Sod_Shock_Tube/images/study_threshold.png)
-Figure (4): Density behind the rarefaction tail for HLLC with the two Venkatakrishnan limiters.
+Figure (7): Density behind the rarefaction tail for HLLC with the two Venkatakrishnan limiters.
 
 The tail of the rarefaction moves at $$u^* - a^* \approx -22$$ m/s, so it is almost stationary and anything created there stays in place. In this nearly flat region the limiter, without an effective threshold, switches on and off from one point to the next. HLLC and AUSM do not damp the resulting odd-even pattern, which reaches $$\pm 0.025$$ kg/m$$^3$$ on 400 cells and grows to $$\pm 0.033$$ kg/m$$^3$$ on 800 cells, so it does not disappear with mesh refinement. With `VENKATAKRISHNAN_WANG` it is gone for every scheme. This is why the configuration file of this tutorial uses `VENKATAKRISHNAN_WANG`. If you use plain `VENKATAKRISHNAN` in a dimensional simulation, check that `VENKAT_LIMITER_COEFF` gives a meaningful threshold for your variables.
 
 #### First and second order
 
 ![First vs second order](../../tutorials_files/compressible_flow/Sod_Shock_Tube/images/study_order.png)
-Figure (5): Density for first-order ROE (`MUSCL_FLOW= NO`) and second-order ROE (`MUSCL_FLOW= YES`) on 400 cells.
+Figure (8): Density for first-order ROE (`MUSCL_FLOW= NO`) and second-order ROE (`MUSCL_FLOW= YES`) on 400 cells.
 
 Without MUSCL reconstruction, the scheme is first order. Every wave is visibly smeared, and the error is almost four times larger ($$L_1 = 8.10 \times 10^{-3}$$ against $$2.16 \times 10^{-3}$$). The contact suffers most: it is spread over 23 cells instead of 8.
 
 #### Mesh convergence
 
 ![Mesh convergence](../../tutorials_files/compressible_flow/Sod_Shock_Tube/images/study_convergence.png)
-Figure (6): $$L_1$$ density error against cell size for first- and second-order ROE, on meshes of 100 to 1600 cells.
+Figure (9): $$L_1$$ density error against cell size for first- and second-order ROE, on meshes of 100 to 1600 cells.
 
 | Cells | 100 | 200 | 400 | 800 | 1600 |
 |---|---|---|---|---|---|
