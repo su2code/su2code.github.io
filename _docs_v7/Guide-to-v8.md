@@ -125,6 +125,8 @@ Many bug fixes and small improvements are not listed. See the [GitHub release no
 
 ### Solvers and models
 
+- **Pressure-based incompressible solver.** `KIND_INCOMP_SYSTEM= PRESSURE_BASED` with `KIND_PB_ITER= SIMPLE` or `SIMPLEC` (v8.6.0). The default stays `DENSITY_BASED`. It does not support multigrid, periodic boundaries or the adjoint. See [Incompressible](../Setup-Guide-Incompressible/) and the tutorial [Lid-Driven Cavity](/tutorials/Inc_Lid_Driven_Cavity/).
+- **Detailed chemistry with Cantera.** `FLUID_MODEL= FLUID_CANTERA` for the incompressible solver, with `CANTERA_COMBUSTION= YES` for reacting flow. Build with `-Denable-cantera=true` (v8.6.0).
 - **Combustion.** Flamelet model for premixed flames: `KIND_SCALAR_MODEL= FLAMELET` with `FLUID_MODEL= FLUID_FLAMELET` (v8.0.0). Preferential diffusion (`PREFERENTIAL_DIFFUSION`) and spark ignition (`FLAME_INIT_METHOD= SPARK`) (v8.1.0). See [Species Transport and Combustion](../Setup-Guide-Species-Combustion/) and the tutorials [Laminar Combustion](/tutorials/Inc_Combustion/) and [Counterflow Diffusion Flame](https://su2code.github.io/tutorials/Inc_Laminar_Diffusion_Flame/).
 - **Data-driven fluid model.** `FLUID_MODEL= DATADRIVEN_FLUID` with look-up tables or neural networks (`INTERPOLATION_METHOD= LUT` or `MLP`) (v8.0.0). Physics-informed networks with `USE_PINN` (v8.2.0). See [NICFD](../Setup-Guide-NICFD/) and the tutorial [Physics-informed neural networks](/tutorials/NICFD_nozzle_datadriven/).
 - **Species transport.** Custom wall conditions with `MARKER_WALL_SPECIES` (v8.4.0). Adaptive CFL now also covers species (v8.1.0).
@@ -133,11 +135,11 @@ Many bug fixes and small improvements are not listed. See the [GitHub release no
 - **SA.** Source terms for 2D axisymmetric flows (v8.1.0).
 - **Hybrid RANS/LES.** Stochastic backscatter model (`STOCHASTIC_BACKSCATTER`), `ENFORCE_LES`, `LES_FILTER_WIDTH` and the low-dissipation scheme `LD2` (v8.5.0). See [Unsteady and DES](../Setup-Guide-Unsteady-DES/).
 - **Compressible flow.** Conductivity models other than `CONSTANT_PRANDTL` (`CONDUCTIVITY_MODEL`) (v8.4.0).
-- **Incompressible flow.** Temperature limits with `TEMPERATURE_LIMITS` (v8.4.0). Preconditioning for multicomponent flows (v8.4.0). See [Incompressible](../Setup-Guide-Incompressible/).
+- **Incompressible flow.** Choice of the initial density with `INIT_OPTION_INC` (v8.6.0). Variable density in unsteady simulations (v8.6.0). Temperature limits with `TEMPERATURE_LIMITS` (v8.4.0). Preconditioning for multicomponent flows (v8.4.0). See [Incompressible](../Setup-Guide-Incompressible/).
 - **Boundary conditions.** SA inlet based on local conditions (v8.0.0). Supersonic inlet profiles (v8.1.0). `INLET_USE_NORMAL` for compressible inlets (v8.3.0).
 - **Actuator disks and engines.** Blade element actuator disk, `ACTDISK_TYPE= BLADE_ELEMENT` (v8.0.1). Engine mass flow coupling for zero-thrust cases, `ENGINE_EXHAUST_TO_INLET` (v8.5.0).
 - **Gusts.** Gust encounter for 3D meshes and free-flying elastic aircraft, `GUST_DIR= Z_DIR` (v8.0.0).
-- **Turbomachinery.** New turbomachinery outputs (v8.0.1). New interfaces between rows and `TURBO_PERF_KIND` (v8.1.0). New ramps (v8.3.0, v8.4.0). See [Turbomachinery](../Setup-Guide-Turbomachinery/) and the tutorial [Aachen Turbine](/tutorials/Aachen_Turbine/).
+- **Turbomachinery.** New turbomachinery outputs (v8.0.1). New interfaces between rows and `TURBO_PERF_KIND` (v8.1.0). New ramps (v8.3.0, v8.4.0). Relative frame at sliding planes with `RELATIVE_FRAME_SLIDINGPLANE` (v8.6.0). See [Turbomachinery](../Setup-Guide-Turbomachinery/) and the tutorial [Aachen Turbine](/tutorials/Aachen_Turbine/).
 - **Structural solver.** Thermal expansion (`MATERIAL_THERMAL_EXPANSION_COEFF`, `MATERIAL_REFERENCE_TEMPERATURE`) and centrifugal forces (`CENTRIFUGAL_FORCE`) (v8.2.0).
 - **Stopping a run.** SIGTERM stops the run and writes the output files (v8.1.0).
 
@@ -148,8 +150,8 @@ Many bug fixes and small improvements are not listed. See the [GitHub release no
 - **MSW scheme.** Uses a pressure sensor, set with `MSW_ALPHA` (v8.5.0). See [Convective Schemes](../Convective-Schemes/).
 - **CFL.** `CFL_ADAPT_PARAM` takes a sixth value: the iteration where adaptation starts (v8.2.0).
 - **Robustness.** Limits on the solution update: `MAX_UPDATE_FLOW`, `MAX_UPDATE_SA`, `MAX_UPDATE_SST`. Exact turbulence Jacobians with `USE_ACCURATE_TURB_JACOBIANS` (v8.3.0).
-- **Linear solvers.** `LINEAR_SOLVER= FGCRODR` with `LINEAR_SOLVER_RESTART_DEFLATION` (v8.4.0). Nested preconditioning with `LINEAR_SOLVER_INNER` (v8.4.0). Newton-Krylov improvements (v8.4.0). Level scheduling for OpenMP ILU, `LINEAR_SOLVER_ILU_LEVEL_SCHEDULING` (v8.5.0). See [Linear Solvers and Preconditioners](../Linear-Solvers-and-Preconditioners/).
-- **Multigrid.** New options `MG_MIN_MESHSIZE`, `MG_SMOOTH_EARLY_EXIT`, `MG_SMOOTH_RES_THRESHOLD` and `MG_SMOOTH_COEFF` (v8.5.0).
+- **Linear solvers.** `LINEAR_SOLVER= FGCRODR` with `LINEAR_SOLVER_RESTART_DEFLATION` (v8.4.0). Nested preconditioning with `LINEAR_SOLVER_INNER` (v8.4.0). Newton-Krylov improvements (v8.4.0). Level scheduling for OpenMP ILU, `LINEAR_SOLVER_ILU_LEVEL_SCHEDULING` (v8.5.0). Quantized preconditioners that use less memory, `Q_LU_SGS`, `Q_JACOBI` and `Q_IDENTITY` (v8.6.0). See [Linear Solvers and Preconditioners](../Linear-Solvers-and-Preconditioners/).
+- **Multigrid.** New options `MG_MIN_MESHSIZE`, `MG_SMOOTH_EARLY_EXIT`, `MG_SMOOTH_RES_THRESHOLD` and `MG_SMOOTH_COEFF` (v8.5.0). Full multigrid startup control with `MG_STARTUP_ITER` and related options, and `MG_CFL_SCALING` (v8.6.0).
 - **Mesh deformation and shape design.** RBF mesh deformation, `DEFORM_KIND= RBF` (v8.3.0). Camber line Hicks-Henne design variable, `DV_KIND= HICKS_HENNE_CAMBER` (v8.3.0). See [Shape Optimization](../Setup-Guide-Shape-Optimization/).
 
 ### Output
@@ -158,6 +160,8 @@ Many bug fixes and small improvements are not listed. See the [GitHub release no
 - New volume fields: local time step and CFL, velocity for compressible flow, thermal conductivity, heat capacity and diffusivity (v8.0.0).
 - `CUR_TIME` is in the default history output of unsteady runs (v8.0.1). `ITER_TIME` gives the wall time per iteration (v8.5.0).
 - Compact restart files and `VOLUME_OUTPUT= COMPACT` (v8.2.0).
+- Binary SU2 mesh format, `MESH_FORMAT= SU2B` (v8.6.0).
+- Aeroacoustic pressure spectra (v8.6.0). See the tutorial [Aeroacoustic Pressure Spectrum](/tutorials/Aeroacoustic_Pressure_Spectrum/).
 - Wall heat fluxes are reported as imposed by the wall boundary condition (v8.2.0).
 
 ### Adjoint and AD
@@ -165,17 +169,20 @@ Many bug fixes and small improvements are not listed. See the [GitHub release no
 - Faster hybrid parallel (MPI + OpenMP) discrete adjoint (v8.0.0, v8.0.1).
 - Tape debug mode with `CHECK_TAPE_TYPE` and `CHECK_TAPE_VARIABLES` (v8.3.0).
 - Discrete adjoint of thermoelastic problems (v8.5.0). The Newton-Krylov adjoint uses FGCRODR (v8.5.0).
+- Multizone discrete adjoint for turbomachinery, and in the Python wrapper (v8.6.0).
 - The FADO optimization framework is installed with SU2 (v8.2.0).
 
 ### Multizone and multiphysics
 
 - Solid-to-solid heat transfer with contact resistance, `CHT_INTERFACE_CONTACT_RESISTANCE` (v8.1.0). See the tutorial [Contact Resistance CHT](/tutorials/SS_CR_CHT/).
 - Coupled thermoelasticity (v8.2.0). `MARKER_CREATE_COPY` makes thermoelastic setups simpler (v8.5.0).
+- Combined fluid-structure interaction and conjugate heat transfer (v8.6.0, experimental).
 - See [Multizone](../Multizone/) and [Heat Transfer and CHT](../Setup-Guide-Heat-Transfer-CHT/).
 
 ### Performance
 
-- FGMRES on GPUs with CUDA: build with `-Denable-cuda=true` and set `ENABLE_CUDA= YES` (v8.3.0).
+- FGMRES on GPUs with CUDA: build with `-Denable-cuda=true` and set `ENABLE_CUDA= YES` (v8.3.0). ILU, LU-SGS and Jacobi preconditioners on the GPU (v8.6.0). It runs with one MPI rank only and not in the adjoint executables.
+- Option to compile everything in single precision, `-Denable-singleprec=true` (v8.6.0).
 - Better OpenMP performance: adaptive edge color group size (v8.0.1) and more parallel regions.
 - Profiling with Tracy (v8.3.0) and gprof (`-Denable-gprof=true`, v8.1.0). See [Tracy Integration](../Tracy-Integration/).
 
