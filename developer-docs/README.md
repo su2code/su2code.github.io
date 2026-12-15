@@ -14,4 +14,6 @@ The build directory must be separate from both source trees. The build runs the 
 SU2_SOURCE=/path/to/SU2 python3 -m unittest discover -s developer-docs/tools
 ```
 
+The `Publish Website` workflow runs the same build on `master` and deploys the result, so that the generated pages exist on the live site. It needs the GitHub Pages source set to "GitHub Actions" and the repository variable `PUBLISH_WEBSITE` set to `true`.
+
 Edit the guides in `developer-docs/pages`; generated pages are built from SU2 and should not be edited directly. The documentation checks workflow builds a preview with the SU2 documentation branch and records the revisions used; switch it to SU2 develop after the source corrections in SU2 PR #2992 merge. External links and numerical convergence are not checked.
