@@ -9,11 +9,11 @@ This section guides you through using the source code to run SU2GUI on your devi
 
 - Python 3
 - SU2 Software
-- Python Libraries listed in [requirements.txt](Link)
+- Python Libraries listed in [requirements.txt](https://github.com/su2code/su2gui/blob/HEAD/requirements.txt)
 
 ### Installation and Setup
 
-Clone the source code from our [GitHub repository](Link). Navigate to the root folder and run `su2gui.py`. You can also pass additional options or create your custom terminal arguments.
+Clone the source code from our [GitHub repository](https://github.com/su2code/su2gui). Navigate to the root folder and run `su2gui.py`. You can also pass additional options or create your custom terminal arguments.
 
 ### Command to Start the Server
 
