@@ -27,7 +27,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: su2code/SU2
-          ref: develop
+          ref: master
           path: su2
           fetch-depth: 0
           filter: blob:none
