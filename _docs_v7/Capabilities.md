@@ -1,12 +1,12 @@
 ---
 title: SU2 Capabilities and Limitations
 permalink: /docs_v7/Capabilities/
-description: What SU2 can and cannot simulate. Solvers, turbulence and transition models, combustion, multiphysics, adjoint optimization, file formats and known limits, checked against v8.6.0.
+description: What SU2 can and cannot simulate. Solvers, turbulence and transition models, combustion, multiphysics, adjoint optimization, file formats and known limits.
 ---
 
 SU2 is a free, open-source (LGPL 2.1) suite for computational fluid dynamics (CFD), multiphysics simulation and adjoint-based design optimization on unstructured meshes. It is written in C++ with a Python interface, and runs on Linux, macOS and Windows.
 
-This page was checked against the source of **SU2 v8.6.0** (October 2026). Names in `code font` are configuration options or values.
+This page was checked against the SU2 source in December 2026, after v8.6.0. Names in `code font` are configuration options or values.
 
 ---
 
@@ -44,10 +44,10 @@ Simulations can be steady or time-accurate. Compressible flow also supports harm
 
 | Topic | Available models | More information |
 | --- | --- | --- |
-| RANS turbulence | Spalart-Allmaras (`SA`) with negative, Edwards, ft2, QCR2000, compressibility and rotation variants; Menter SST (`SST`), in the modified ("m") 1994 and 2003 versions, with Kato-Launder, vorticity, sustaining and compressibility variants | [Turbulence Models](../Turbulence-Models/) |
+| RANS turbulence | Spalart-Allmaras (`SA`) with negative, Edwards, ft2, QCR2000, compressibility and rotation variants; Menter SST (`SST`), in the 1994 and 2003 versions, standard or modified ("m", the default is 2003m), with Kato-Launder, vorticity, sustaining and compressibility variants | [Turbulence Models](../Turbulence-Models/) |
 | Near-wall treatment | Wall-resolved meshes, or standard wall functions for smooth walls; rough-wall models on wall-resolved meshes | [Wall Treatment](../Wall-Treatment/) |
 | Laminar-turbulent transition | Langtry-Menter γ-Reθ (`LM`), including the LM2015 crossflow variant; algebraic BCM model with SA | [Transition Models](../Transition-Models/) |
-| Hybrid RANS/LES | SA-based `SA_DES`, `SA_DDES`, `SA_ZDES` and `SA_EDDES`, with optional stochastic backscatter | [Hybrid RANS/LES](../Hybrid-RANS-LES/) |
+| Hybrid RANS/LES | SA-based `SA_DES`, `SA_DDES`, `SA_ZDES` and `SA_EDDES`, with optional stochastic backscatter; SST-based `SST_DDES`, `SST_IDDES`, `SST_SIDDES` and `SST_EDDES` | [Hybrid RANS/LES](../Hybrid-RANS-LES/) |
 | LES subgrid scale | Implicit LES, Smagorinsky, WALE and Vreman, in the discontinuous Galerkin solver | |
 | Gas and fluid models | Ideal gas, van der Waals, Peng-Robinson, CoolProp, look-up tables and neural networks | [NICFD setup guide](../Setup-Guide-NICFD/) |
 | Species and mixing | Passive or composition-dependent multi-species transport | [Species and combustion guide](../Setup-Guide-Species-Combustion/) |
@@ -61,7 +61,7 @@ Simulations can be steady or time-accurate. Compressible flow also supports harm
 
 - **Conjugate heat transfer (CHT)** between fluids and solids, including contact resistance between solids. See the [CHT guide](../Setup-Guide-Heat-Transfer-CHT/).
 - **Fluid-structure interaction (FSI)**, static and dynamic, with the built-in structural solver or an external solver through Python. See the [FSI tutorial](/tutorials/Static_FSI/).
-- **Combined FSI and CHT** (aerothermoelasticity), listed as experimental in v8.6.0.
+- **Combined FSI and CHT** (aerothermoelasticity), experimental.
 - **Multizone** simulations with a different solver, mesh and physics in each zone. See [Multizone](../Multizone/).
 
 ## Adjoints and design optimization
@@ -89,18 +89,21 @@ See the [Shape Optimization guide](../Setup-Guide-Shape-Optimization/).
 
 ## Meshes, output and interfaces
 
-- **Mesh input:** native SU2 format (ASCII or binary) and CGNS. Meshes are unstructured, in 2D or 3D. See [Mesh File](../Mesh-File/).
-- **Output:** ParaView, Tecplot, CGNS, CSV and STL. See [Custom Output](../Custom-Output/).
+- **Mesh input:** native SU2 format (ASCII or binary) and CGNS. Markers come from the CGNS sections or, with `CGNS_MARKER_NAMES`, from the boundary conditions of the file. Meshes are unstructured, in 2D or 3D. See [Mesh File](../Mesh-File/).
+- **Output:** ParaView (also as parallel `.pvtu` files, `PARAVIEW_PARALLEL`), Tecplot, CGNS, CSV and STL. See [Custom Output](../Custom-Output/).
+- **Mesh adaptation:** SU2 computes metric fields for anisotropic adaptation (`COMPUTE_ADAPTIVE_METRIC`). The remeshing itself is done by an external tool.
+- **Monitoring:** `SU2_MON` plots the history file while a run is in progress.
 - **Python:** the `pysu2` wrapper gives access to the solver at run time, for custom boundary conditions, source terms and coupling. See [Execution](../Execution/).
 - **Graphical interface:** [SU2-GUI](/su2gui/Introduction/).
 
 ## Limitations
 
-These limits apply to v8.6.0.
+These limits apply to the version this page was checked against.
 
 | Feature | Limit |
 | --- | --- |
 | Turbulence models | No k-epsilon or Reynolds stress models. RANS models are SA and SST. |
+| SST hybrid RANS/LES | No stochastic backscatter and no SST compressibility corrections. |
 | Free surface and multiphase flow | No volume-of-fluid or other free-surface model. |
 | Overset meshes | Not supported. |
 | LES with subgrid models | Only in the discontinuous Galerkin solver. The finite volume solvers offer hybrid RANS/LES. |
