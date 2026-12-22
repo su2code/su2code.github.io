@@ -49,8 +49,8 @@ jobs:
           BUNDLE_PATH: ${{ github.workspace }}/site/vendor/bundle
         run: python3 site/developer-docs/tools/build_docs.py --su2 su2 --site site --build-dir "$RUNNER_TEMP/docs-site" --baseurl ""
       # The build leaves out these folders.
-      - name: Add download folders
-        run: cp -r site/documents site/download site/emails "$RUNNER_TEMP/docs-site/site/"
+      - name: Add document folders
+        run: cp -r site/documents site/emails "$RUNNER_TEMP/docs-site/site/"
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
