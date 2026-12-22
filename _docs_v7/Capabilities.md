@@ -108,7 +108,7 @@ These limits apply to v8.6.0.
 | NEMO (nonequilibrium) solver | No turbulence models. No adjoint. |
 | Combustion models | Flamelet and Cantera models work with the incompressible (low-Mach) solver only. |
 | Radiation | Incompressible solver only. |
-| Pressure-based incompressible solver | No multigrid, no periodic boundaries and no adjoint. |
+| Pressure-based incompressible solver | No multigrid, no periodic boundaries and no adjoint. Unsteady runs need dual time stepping. |
 | Continuous adjoint | Compressible solver only. With turbulence, only the SA model. |
 | Harmonic balance | Compressible finite volume solver only. |
 | GPU | One MPI rank only, and not in the adjoint executables. OpenMP threads can be used with it. |
