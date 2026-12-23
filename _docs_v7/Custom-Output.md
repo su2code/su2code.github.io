@@ -51,17 +51,21 @@ SU2 can output the solution in several file formats. You can specify what files 
 | `PARAVIEW_MULTIBLOCK` | Binary Paraview .vtm format |
 | `PARAVIEW` | Binary Paraview .vtk format |
 | `PARAVIEW_ASCII` | ASCII Paraview .vtk format |
+| `PARAVIEW_PARALLEL` | Binary Paraview .pvtu format, one .vtu piece per MPI rank (see the note below) |
 | `TECPLOT` | Binary Tecplot .szplt format |
 | `TECPLOT_ASCII` | ASCII Tecplot .dat format |
 | `SURFACE_CSV` | Surface values in CSV format (includes all markers set with `MARKER_PLOTTING`) |
 | `SURFACE_PARAVIEW` | Surface values in binary Paraview .vtk format (includes all markers set with `MARKER_PLOTTING`)|
 | `SURFACE_PARAVIEW_ASCII` | Surface values in ASCII Paraview .vtk format (includes all markers set with `MARKER_PLOTTING`)|
+| `SURFACE_PARAVIEW_PARALLEL` | Surface values in binary Paraview .pvtu format, one .vtu piece per MPI rank (includes all markers set with `MARKER_PLOTTING`)|
 | `SURFACE_TECPLOT` | Surface values in binary Tecplot .szplt format (includes all markers set with `MARKER_PLOTTING`)|
 | `SURFACE_TECPLOT_ASCII` | Surface values in ASCII Tecplot .dat format (includes all markers set with `MARKER_PLOTTING`)|
 
 The default value of `OUTPUT_FILES` is `(RESTART, PARAVIEW, SURFACE_PARAVIEW)`. The output frequencies can be set by using the `OUTPUT_WRT_FREQ` option. OUTPUT_WRT_FREQ accepts a list of integer values for each of the file types in `OUTPUT_FILES`. If a single value is given, this value will be used as the writing frequency for all output files. If 2 values are used, the first value is used for the first file type in OUTPUT_FILES, and the second value is used for the other file types in the list. For time-dependent problems, the frequency is based on the time iterations, while for steady-state problems it is based on the outer or inner iterations, depending on whether it is a multi-zone or single-zone problem, respectively.
 
 **Note:** If you run SU2 in parallel you should always use binary output files to get the best performance.
+
+**Note:** `PARAVIEW_PARALLEL` and `SURFACE_PARAVIEW_PARALLEL` write a `.pvtu` file and a folder with one `.vtu` piece per MPI rank. ParaView can then read the pieces in parallel. Points on the boundary between two pieces are written in both pieces, and they are not marked as ghost points. So statistics over points count them more than once, and filters such as Extract Surface, or transparency, show the faces between pieces. In a serial ParaView session, the Clean to Grid filter merges these points.
 
 ### Setting Output Fields ###
 
