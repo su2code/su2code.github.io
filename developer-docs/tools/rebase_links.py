@@ -31,7 +31,7 @@ import re
 import sys
 
 REAL_SITE = "https://su2code.github.io"
-REMOTE_FOLDERS = ("documents/", "download/", "emails/")
+REMOTE_FOLDERS = ("documents/", "emails/")
 
 
 def main():

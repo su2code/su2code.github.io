@@ -1,0 +1,71 @@
+name: Publish Website
+
+# Needs the GitHub Pages source "GitHub Actions" and the repository variable PUBLISH_WEBSITE= true.
+on:
+  push:
+    branches: ['master']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-website
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: vars.PUBLISH_WEBSITE == 'true' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout website
+        uses: actions/checkout@v4
+        with:
+          path: site
+          persist-credentials: false
+      - name: Checkout SU2 source
+        uses: actions/checkout@v4
+        with:
+          repository: su2code/SU2
+          ref: master
+          path: su2
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - name: Get release tags for migration reference
+        run: git -C su2 fetch --quiet --filter=blob:none https://github.com/su2code/SU2.git 'refs/tags/v7.*:refs/tags/v7.*' 'refs/tags/v8.*:refs/tags/v8.*'
+      - name: Setup Ruby and locked gems
+        uses: ruby/setup-ruby@v1
+        with:
+          working-directory: site
+          ruby-version: .ruby-version
+          bundler: '2.4.22'
+          bundler-cache: true
+      - name: Install code reference tools
+        run: sudo apt-get update && sudo apt-get install -y doxygen graphviz
+      - name: Build and check website
+        env:
+          GITHUB_REPOSITORY: su2code/SU2
+          BUNDLE_PATH: ${{ github.workspace }}/site/vendor/bundle
+        run: python3 site/developer-docs/tools/build_docs.py --su2 su2 --site site --build-dir "$RUNNER_TEMP/docs-site" --baseurl ""
+      # The build leaves out these folders.
+      - name: Add document folders
+        run: cp -r site/documents site/emails "$RUNNER_TEMP/docs-site/site/"
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ${{ runner.temp }}/docs-site/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

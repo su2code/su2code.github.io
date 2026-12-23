@@ -2,7 +2,7 @@
 title: SU2 | Multiphysics Simulation and Design Software
 email: info@su2foundation.org
 description: >
-  Website for the SU2 Project
+  SU2 is a free, open-source CFD and multiphysics suite with adjoint-based design optimization on unstructured meshes.
 
 baseurl: "/" # the subpath of your site, e.g. /blog/
 url: https://su2code.github.io # the base hostname & protocol for your site
