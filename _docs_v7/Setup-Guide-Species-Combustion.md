@@ -22,8 +22,9 @@ Use this guide when the flow carries more than one chemical species, or a flame:
 
 - **Species transport**: mixing of gases, or a pollutant in air, without reactions. SU2 transports the mass fraction of each species: the mass of that species divided by the total mass.
 - **Flamelet model** (FGM, flamelet-generated manifold): laminar premixed, partially premixed and diffusion flames. SU2 transports a few controlling variables. It reads the gas properties and the reaction rates from a table computed beforehand.
+- **Detailed chemistry with Cantera**: species transport with the thermodynamics, transport properties and reaction rates of a [Cantera](https://cantera.org) mechanism. It works with the incompressible and the compressible solver, for example for supersonic reacting flow.
 
-`KIND_SCALAR_MODEL` selects one of the two. Both run on top of the flow solver, so read [Setup Guide: Incompressible Flows](../Setup-Guide-Incompressible/) first.
+`KIND_SCALAR_MODEL` selects species transport or the flamelet model; Cantera is a fluid model on top of species transport. All of them run on top of the flow solver, so read [Setup Guide: Incompressible Flows](../Setup-Guide-Incompressible/) first, or for the compressible Cantera solver [Setup Guide: Non-Ideal Compressible Fluid Dynamics](../Setup-Guide-NICFD/).
 For flames next to solid walls that conduct heat, also read [Setup Guide: Heat Transfer and Conjugate Heat Transfer](../Setup-Guide-Heat-Transfer-CHT/).
 
 Every option is listed in the [option reference](../Option-Reference/).
@@ -197,6 +198,76 @@ VOLUME_OUTPUT= SOLUTION, PRIMITIVE, SOURCE, LOOKUP
 
 With the default `FLAME_ENTHALPY_BC= FLOW_MARKERS`, SU2 does not use the enthalpy value −193600 in `MARKER_INLET_SPECIES`. It computes the inlet enthalpy from the 300 K of `MARKER_INLET` instead. In the same way, it replaces the initial enthalpy of `SPECIES_INIT` with the value at `INC_TEMPERATURE_INIT` (code).
 
+### Detailed chemistry: autoignition in a supersonic channel
+
+This config is lean (equivalence ratio 0.2) premixed hydrogen-air at 1200 K and 1 atm entering a channel at Mach 2.5. The mixture ignites by itself downstream, so no spark is needed.
+It is the test case [`combustion/supersonic_h2_channel/supersonic_h2_channel.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/combustion/supersonic_h2_channel/supersonic_h2_channel.cfg) with fewer options.
+The mesh `channel.su2` and the mechanism `h2o2.yaml` are in the same folder of the [TestCases repository](https://github.com/su2code/TestCases); `make_mesh.py` in the SU2 folder writes the mesh, and `reference_1d.py` computes a 1D reacting-flow reference solution with Cantera.
+
+```
+% ------------- Problem -------------%
+SOLVER= NAVIER_STOKES
+KIND_TURB_MODEL= NONE
+MACH_NUMBER= 2.5
+FREESTREAM_OPTION= TEMPERATURE_FS
+FREESTREAM_PRESSURE= 101325.0
+FREESTREAM_TEMPERATURE= 1200.0
+REF_DIMENSIONALIZATION= DIMENSIONAL
+%
+% ------------- Cantera -------------%
+FLUID_MODEL= FLUID_CANTERA
+CANTERA_MECHANISM_FILE= h2o2.yaml
+CANTERA_PHASE_NAME= ohmech
+CANTERA_TRANSPORT_MODEL= mixture-averaged
+CANTERA_SPECIES_NAMES= H2, H, O, O2, OH, H2O, HO2, H2O2, AR, N2
+CANTERA_COMBUSTION= YES
+CANTERA_DC_MIN_TEMP= 500
+FLAME_INIT_METHOD= SPARK
+SPARK_INIT= (0.0, 0.0, 0.0, 0.0, 0, 0)
+VISCOSITY_MODEL= CANTERA
+CONDUCTIVITY_MODEL= CANTERA
+DIFFUSIVITY_MODEL= CANTERA
+%
+% ------------- Species -------------%
+KIND_SCALAR_MODEL= SPECIES_TRANSPORT
+SPECIES_INIT= 0.005838, 0.0, 0.0, 0.231640, 0.0, 0.0, 0.0, 0.0, 0.0
+SPECIES_CLIPPING= YES
+SPECIES_CLIPPING_MIN= 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0
+SPECIES_CLIPPING_MAX= 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0
+CONV_NUM_METHOD_SPECIES= BOUNDED_SCALAR
+TIME_DISCRE_SPECIES= EULER_IMPLICIT
+%
+% ------------- Boundary conditions -------------%
+MARKER_SUPERSONIC_INLET= ( inlet, 1200.0, 101325.0, 1757.0, 0.0, 0.0 )
+MARKER_INLET_SPECIES= ( inlet, 0.005838, 0.0, 0.0, 0.231640, 0.0, 0.0, 0.0, 0.0, 0.0 )
+MARKER_SUPERSONIC_OUTLET= ( outlet )
+MARKER_SYM= ( top, bottom )
+%
+% ------------- Numerics -------------%
+NUM_METHOD_GRAD= WEIGHTED_LEAST_SQUARES
+CONV_NUM_METHOD_FLOW= ROE
+ENTROPY_FIX_COEFF= 0.05
+MUSCL_FLOW= YES
+SLOPE_LIMITER_FLOW= VENKATAKRISHNAN
+VENKAT_LIMITER_COEFF= 0.05
+TIME_DISCRE_FLOW= EULER_IMPLICIT
+CFL_NUMBER= 10.0
+LINEAR_SOLVER= FGMRES
+LINEAR_SOLVER_PREC= ILU
+LINEAR_SOLVER_ERROR= 1E-4
+LINEAR_SOLVER_ITER= 10
+%
+% ------------- Convergence and output -------------%
+ITER= 1000
+CONV_FIELD= RMS_DENSITY
+CONV_RESIDUAL_MINVAL= -10
+MESH_FILENAME= channel.su2
+SCREEN_OUTPUT= INNER_ITER, RMS_DENSITY, RMS_ENERGY, RMS_SPECIES_H2, RMS_SPECIES_OH, LINSOL_RESIDUAL
+VOLUME_OUTPUT= SOLUTION, PRIMITIVE
+```
+
+`CANTERA_COMBUSTION= YES` requires `FLAME_INIT_METHOD= SPARK`; the spark of zero radius above never acts. The ten species names list nine transported species and the remainder N2, so `SPECIES_INIT` has nine values.
+
 ## Settings that matter
 
 ### Choose the scalar model
@@ -286,6 +357,38 @@ Start from the test case closest to your problem (to be reviewed).
 - `CFL_REDUCTION_SPECIES` (default 1.0) multiplies the CFL number for the species equations (code).
 - `SPECIES_CLIPPING= YES` clips each transported mass fraction to `SPECIES_CLIPPING_MIN` and `SPECIES_CLIPPING_MAX`. For more than two species, clipping individual fractions to [0,1] does not guarantee their sum is at most one or that the reconstructed last species stays nonnegative. Clipping can also disturb species conservation; inspect all fractions and balances. SU2 stops if you switch it on without both limits (code). The composition-dependent tutorial uses clipping with `SCALAR_UPWIND` only; that example uses `BOUNDED_SCALAR` without clipping (tutorial).
 - Unsteady runs with dual time stepping and a density that depends on the species cannot use multigrid (`MGLEVEL` above 0) (code).
+
+### Detailed chemistry with Cantera
+
+SU2 must be built with `-Denable-cantera=true`. Automatic differentiation builds do not support Cantera (code).
+
+`FLUID_MODEL= FLUID_CANTERA` requires (code):
+
+- `SOLVER= INC_NAVIER_STOKES`, `INC_RANS`, `NAVIER_STOKES` or `RANS`,
+- `KIND_SCALAR_MODEL= SPECIES_TRANSPORT`,
+- `VISCOSITY_MODEL= CANTERA`, `CONDUCTIVITY_MODEL= CANTERA` and `DIFFUSIVITY_MODEL= CANTERA`,
+- `CANTERA_MECHANISM_FILE` and `CANTERA_PHASE_NAME`. Cantera searches the mechanism (YAML) in the working directory and in the directories of the `CANTERA_DATA` environment variable.
+
+The incompressible solvers also require `INC_DENSITY_MODEL= VARIABLE` and `INC_NONDIM= DIMENSIONAL`. The density follows from the ideal gas law at `THERMODYNAMIC_PRESSURE`, and `INIT_OPTION_INC` defaults to `OPERATING_PRESSURE` (code).
+
+The compressible solvers also require (code):
+
+- `REF_DIMENSIONALIZATION= DIMENSIONAL`,
+- `CONV_NUM_METHOD_FLOW= ROE` or `HLLC`. SU2 uses their general equation of state versions,
+- only the markers `MARKER_RIEMANN`, `MARKER_SUPERSONIC_INLET`, `MARKER_SUPERSONIC_OUTLET`, `MARKER_EULER`, `MARKER_SYM`, `MARKER_HEATFLUX`, `MARKER_ISOTHERMAL` and `MARKER_CHT_INTERFACE`. Far-field, inlet and outlet markers still assume a single ideal gas, so SU2 stops when they are used. For a subsonic inlet or outlet use `MARKER_RIEMANN` with `TOTAL_CONDITIONS_PT` or `STATIC_PRESSURE`.
+
+SU2 switches the energy equation of the compressible solver to its multicomponent form: the energy flux includes the enthalpy carried by species diffusion. The internal energy contains the formation energy of each species, so the heat release of the reactions needs no separate source term. SU2 finds the temperature from the density and the internal energy with a Newton iteration at frozen composition, starting from the previous temperature of the point (code).
+
+Cantera options (code, `config_template.cfg`):
+
+- `CANTERA_SPECIES_NAMES`: the transported species, in the order of `SPECIES_INIT`. The last name is the remainder species, so the list has one name more than `SPECIES_INIT`. Mechanism species that are not listed are not transported, and SU2 prints a warning. Without this option all species of the mechanism are transported.
+- `CANTERA_TRANSPORT_MODEL`: `mixture-averaged` (default, one diffusivity per species) or `unity-Lewis-number`.
+- `CANTERA_COMBUSTION` (default `NO`): add the reaction rates to the species equations. It requires `FLAME_INIT_METHOD= SPARK` with `SPARK_INIT`; `CANTERA_SPARK_TEMPERATURE` (default 1000 K) is the temperature inside the spark while it is active.
+- `CANTERA_DC_MIN_TEMP` (default 500 K): below this temperature the reaction rates are set to zero. 0 disables the cut-off.
+- `CANTERA_SOURCE_JACOBIAN` (default `YES`): add the diagonal sink Jacobian of the reactions to the implicit species equations.
+- `CANTERA_CORRECTION_VELOCITY` (default `YES`): correct the diffusion fluxes so that they sum to zero, in the species and in the energy equation.
+
+With RANS, turbulence adds μ_t / Sc_t to the species diffusion and to the enthalpy diffusion (code).
 
 ### Flamelet model: required options
 
@@ -378,6 +481,11 @@ Use `FLOW_MARKERS` when you know the temperatures, which is the usual case. It a
 | SU2 stops with an unknown option `FLAMELET_ENTHALPY_BC`. | Wrong option name, from an older page (code). | Use `FLAME_ENTHALPY_BC`. |
 | Many table misses; the temperature jumps. | Controlling variables outside the table, often an enthalpy below the table range at cold walls (advice). | Check the wall and inlet temperatures. Extend the table to lower enthalpy ([diffusion flame tutorial](https://su2code.github.io/tutorials/Inc_Laminar_Diffusion_Flame/)). |
 | SU2 stops: "Dual-time stepping with species-dependent variable density does not support MGLEVEL > 0". | Multigrid in an unsteady mixture run (code). | Set `MGLEVEL= 0`. |
+| SU2 stops: "FLUID_CANTERA requires SU2 to be compiled with Cantera". | SU2 was built without `-Denable-cantera=true`, or it is an automatic differentiation build (code). | Rebuild with `-Denable-cantera=true`. |
+| Cantera error: input file not found. | The mechanism is neither in the working directory nor in `CANTERA_DATA` (code). | Copy the YAML file next to the config, or add its folder to `CANTERA_DATA`. |
+| SU2 stops: "The compressible FLUID_CANTERA model supports the markers ...". | A far-field, inlet or outlet marker with the compressible Cantera solver (code). | Use `MARKER_RIEMANN` or the supersonic markers. |
+| SU2 stops: "The compressible FLUID_CANTERA model requires CONV_NUM_METHOD_FLOW= ROE or HLLC". | Another convective scheme (code). | Use `ROE` or `HLLC`. |
+| SU2 stops: "... requires the number of entries for CANTERA_SPECIES_NAMES ...". | `CANTERA_SPECIES_NAMES` does not have one name more than `SPECIES_INIT` (code). | Add the remainder species at the end of the list. |
 
 ## Related tutorials and test cases
 
@@ -390,6 +498,10 @@ Tutorials:
 - [Incompressible, Laminar counterflow diffusion flame](https://su2code.github.io/tutorials/Inc_Laminar_Diffusion_Flame/): mixture fraction and enthalpy, `FLAME_ENTHALPY_BC`.
 
 Test cases:
+
+- [`combustion/1step_methane_air`](https://github.com/su2code/SU2/blob/develop/TestCases/combustion/1step_methane_air/2d_slit_burner_fluid.cfg) and [`combustion/h2o2_hydrogen_air`](https://github.com/su2code/SU2/blob/develop/TestCases/combustion/h2o2_hydrogen_air/2d_slit_burner_h2.cfg): Cantera, incompressible solver, premixed slit burner flames.
+- [`combustion/supersonic_h2_channel`](https://github.com/su2code/SU2/blob/develop/TestCases/combustion/supersonic_h2_channel/supersonic_h2_channel.cfg): Cantera, compressible solver, the detailed chemistry start config, with multigrid and restart variants.
+- [`combustion/channel_heat_transfer`](https://github.com/su2code/SU2/blob/develop/TestCases/combustion/channel_heat_transfer/README.md): Cantera, compressible solver, laminar channel with isothermal and heat flux walls, low-Mach correction, SST and conjugate heat transfer. The README lists the Nusselt numbers against Shah & London.
 
 - [`species_transport/venturi_primitive_3species`](https://github.com/su2code/SU2/blob/develop/TestCases/species_transport/venturi_primitive_3species/species2_primitiveVenturi_mixingmodel.cfg): mixing, with variants for `BOUNDED_SCALAR`, Wilke viscosity mixing, wall species fluxes and inlet files.
 - [`species_transport/passive_transport_validation/passive_transport.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/species_transport/passive_transport_validation/passive_transport.cfg): passive scalar with strong boundary conditions.
