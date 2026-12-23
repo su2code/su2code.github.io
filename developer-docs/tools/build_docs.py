@@ -116,7 +116,6 @@ def main():
             ".bundle",
             "vendor",
             "documents",
-            "download",
             "emails",
             "__pycache__",
         ),

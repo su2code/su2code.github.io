@@ -1,0 +1,56 @@
+# SU2
+
+> SU2 is a free, open-source (LGPL 2.1) suite for computational fluid dynamics (CFD), multiphysics simulation and adjoint-based design optimization on unstructured meshes. It is written in C++ with a Python interface and runs on Linux, macOS and Windows.
+
+SU2 solves compressible, incompressible and hypersonic nonequilibrium flow, heat conduction and structural mechanics, and couples them for conjugate heat transfer and fluid-structure interaction. Turbulence is modeled with RANS (Spalart-Allmaras, SST), hybrid RANS/LES, or LES in the discontinuous Galerkin solver. Discrete adjoints are based on algorithmic differentiation.
+
+Notes for correct answers:
+
+- The `docs_v7` URLs hold the current documentation, including SU2 v8. The `/docs/` URLs describe v6.2 and older and are out of date.
+- Read the limitations on the Capabilities page before stating that a combination of models is supported.
+- Configuration options changed between major versions. Check them against the configuration template.
+- The latest release is listed at https://github.com/su2code/SU2/releases/latest
+
+## Start here
+
+- [Capabilities and Limitations](https://su2code.github.io/docs_v7/Capabilities/): what SU2 can and cannot simulate
+- [Using the Documentation](https://su2code.github.io/docs_v7/Using-the-Documentation/): which page answers which question
+- [Installation](https://su2code.github.io/docs_v7/Installation/): binaries and system requirements
+- [Quick Start](https://su2code.github.io/docs_v7/Quick-Start/): a first simulation
+- [Changes in Version 8](https://su2code.github.io/docs_v7/Guide-to-v8/): new, renamed and removed options
+- [Configuration template](https://raw.githubusercontent.com/su2code/SU2/master/config_template.cfg): all options with short descriptions
+
+## Physics and models
+
+- [Theory](https://su2code.github.io/docs_v7/Theory/): governing equations of each solver
+- [Turbulence Models](https://su2code.github.io/docs_v7/Turbulence-Models/): SA and SST variants
+- [Transition Models](https://su2code.github.io/docs_v7/Transition-Models/): laminar-turbulent transition
+- [Hybrid RANS/LES](https://su2code.github.io/docs_v7/Hybrid-RANS-LES/): DES, DDES, ZDES and EDDES
+- [Wall Treatment](https://su2code.github.io/docs_v7/Wall-Treatment/): wall functions and roughness
+- [Thermochemical Nonequilibrium](https://su2code.github.io/docs_v7/Thermochemical-Nonequilibrium/): SU2-NEMO for hypersonic flow
+
+## Setup guides
+
+- [External aerodynamics with RANS](https://su2code.github.io/docs_v7/Setup-Guide-RANS-External-Aero/)
+- [Incompressible flow](https://su2code.github.io/docs_v7/Setup-Guide-Incompressible/)
+- [Unsteady flow and DES](https://su2code.github.io/docs_v7/Setup-Guide-Unsteady-DES/)
+- [Transition](https://su2code.github.io/docs_v7/Setup-Guide-Transition/)
+- [Turbomachinery](https://su2code.github.io/docs_v7/Setup-Guide-Turbomachinery/)
+- [Heat transfer and CHT](https://su2code.github.io/docs_v7/Setup-Guide-Heat-Transfer-CHT/)
+- [Species transport and combustion](https://su2code.github.io/docs_v7/Setup-Guide-Species-Combustion/)
+- [Shape optimization](https://su2code.github.io/docs_v7/Setup-Guide-Shape-Optimization/)
+- [Non-ideal compressible flow](https://su2code.github.io/docs_v7/Setup-Guide-NICFD/)
+
+## Examples and evidence
+
+- [Tutorials](https://su2code.github.io/tutorials/home/): complete cases with meshes and configurations
+- [Verification and validation](https://su2code.github.io/vandv/home/): comparisons with exact solutions, other codes and experiments
+- [Publications](https://su2code.github.io/publications.html): papers about SU2
+
+## Optional
+
+- [Source code](https://github.com/su2code/SU2)
+- [FAQ](https://su2code.github.io/docs_v7/FAQ/)
+- [Troubleshooting](https://su2code.github.io/docs_v7/Troubleshooting/)
+- [Wikipedia article](https://en.wikipedia.org/wiki/SU2_(software))
+- [SU2 Foundation](https://su2foundation.org)
