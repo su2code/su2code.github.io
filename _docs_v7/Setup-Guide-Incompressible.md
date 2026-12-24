@@ -125,10 +125,47 @@ How to choose:
 
 - **No heat transfer, or temperature as a passive quantity.** Use `CONSTANT`. With `INC_ENERGY_EQUATION= YES`, SU2 solves the energy equation for enthalpy and recovers temperature. Temperature is passive only when properties affecting momentum, notably viscosity, are independent of temperature and no thermal buoyancy is present. Constant density alone does not ensure one-way coupling: `POLYNOMIAL_VISCOSITY` can still make viscosity temperature-dependent (code). Constant-property one-way coupling is used in the [laminar flat plate tutorial](/tutorials/Inc_Laminar_Flat_Plate/) (tutorial). Set `SPECIFIC_HEAT_CP` (default 1004.703 J/(kg K)).
 - **Small temperature differences with buoyancy.** Use `BOUSSINESQ`. The buoyancy force uses `THERMAL_EXPANSION_COEFF` (default 0.00347 1/K) and the difference to `INC_TEMPERATURE_INIT`. Gravity is fixed at 9.81 m/s², along the negative y axis in 2D and the negative z axis in 3D. You cannot add `BODY_FORCE= YES`: SU2 stops (code).
-- **Large temperature differences in a gas.** Use `VARIABLE` with `FLUID_MODEL= INC_IDEAL_GAS` (constant specific heat) or `INC_IDEAL_GAS_POLY` (specific heat as a polynomial of temperature, set with `CP_POLYCOEFFS`, five coefficients). Set `MOLECULAR_WEIGHT` in g/mol (default 28.96) and `SPECIFIC_HEAT_CP`.
+- **Large temperature differences in a gas.** Use `VARIABLE` with `FLUID_MODEL= INC_IDEAL_GAS` (constant specific heat) or `INC_IDEAL_GAS_POLY` (specific heat as a polynomial of temperature). Set `MOLECULAR_WEIGHT` in g/mol (default 28.96) and `SPECIFIC_HEAT_CP`. For `INC_IDEAL_GAS_POLY`, set `CP_POLYCOEFFS` as described below.
 - **Mixtures of gases.** Use `VARIABLE` with `FLUID_MODEL= FLUID_MIXTURE`. See the [species guide](../Setup-Guide-Species-Combustion/).
 
 When you set `INC_DENSITY_MODEL` to `CONSTANT` or `BOUSSINESQ`, SU2 replaces your `FLUID_MODEL` with `CONSTANT_DENSITY`. Other fluid models only take effect with `VARIABLE` or `FLAMELET` (code).
+
+### Temperature-dependent specific heat
+
+With `FLUID_MODEL= INC_IDEAL_GAS_POLY`, `CP_POLYCOEFFS` accepts two formats. By default, `CP_NASA= NO` selects a quartic polynomial fit:
+
+$$
+C_p(T) = b_0 + b_1 T + b_2 T^2 + b_3 T^3 + b_4 T^4
+$$
+
+Enter five coefficients in this order:
+
+`(b0, b1, b2, b3, b4)`
+
+See the [`poly_cylinder.cfg` test case](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_navierstokes/cylinder/poly_cylinder.cfg) for an example.
+
+Set the optional flag `CP_NASA= YES` to select the NASA 9-coefficient fit. This supports one or two temperature ranges. Set
+`TEMPERATURE_LIMITS_NASA` to two positive, increasing values for one range, or three for two ranges. Provide `CP_POLYCOEFFS` 
+with nine values per range, in this order:
+
+`(a1, a2, a3, a4, a5, a6, a7, b1, b2)`
+
+Here, `b1` is the enthalpy integration constant. SU2 does not currently use `b2`, the entropy integration
+constant, because the incompressible solvers do not compute entropy (code).
+
+For each range, the specific heat is given by:
+
+$$
+\frac{C_p(T)}{R}
+= a_1 T^{-2} + a_2 T^{-1} + a_3 + a_4 T + a_5 T^2 + a_6 T^3 + a_7 T^4
+$$
+
+With two ranges, the first nine coefficients apply between the first and second limits, while the
+next nine apply between the second and third limits. For more details on the NASA formulation, see [McBride et al. (2002)](https://ntrs.nasa.gov/citations/20020085330).
+
+SU2 checks that `INC_TEMPERATURE_INIT` and `MARKER_ISOTHERMAL` temperatures
+are bounded by the specified temperature limits (code). See the two-range
+[`poly_cylinder_nasa.cfg` test case](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_navierstokes/cylinder/poly_cylinder_nasa.cfg).
 
 ### Operating pressure of an ideal gas
 
@@ -288,7 +325,8 @@ Test cases (density-based unless noted):
 - [`incomp_euler/nozzle/inv_nozzle.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_euler/nozzle/inv_nozzle.cfg): `PRESSURE_INLET` with `MASS_FLOW_OUTLET`.
 - [`incomp_navierstokes/bend/lam_bend.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_navierstokes/bend/lam_bend.cfg): the start config above.
 - [`incomp_navierstokes/cylinder/incomp_cylinder.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_navierstokes/cylinder/incomp_cylinder.cfg): laminar external flow with `MARKER_FAR`.
-- [`incomp_navierstokes/cylinder/poly_cylinder.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_navierstokes/cylinder/poly_cylinder.cfg): `INC_IDEAL_GAS_POLY` with polynomial viscosity and conductivity.
+- [`incomp_navierstokes/cylinder/poly_cylinder.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_navierstokes/cylinder/poly_cylinder.cfg): `INC_IDEAL_GAS_POLY` with polynomial viscosity and conductivity, and quartic polynomial specific heat.
+- [`poly_cylinder_nasa.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_navierstokes/cylinder/poly_cylinder_nasa.cfg): `INC_IDEAL_GAS_POLY` with polynomial viscosity and conductivity, and NASA polynomial specific heat.
 - [`incomp_navierstokes/buoyancy_cavity/lam_buoyancy_cavity.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_navierstokes/buoyancy_cavity/lam_buoyancy_cavity.cfg): natural convection.
 - [`incomp_navierstokes/streamwise_periodic/pipeSlice_3d/sp_pipeSlice_3d_dp_hf_tp.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_navierstokes/streamwise_periodic/pipeSlice_3d/sp_pipeSlice_3d_dp_hf_tp.cfg): streamwise periodic pipe.
 - [`incomp_rans/naca0012/naca0012.cfg`](https://github.com/su2code/SU2/blob/develop/TestCases/incomp_rans/naca0012/naca0012.cfg): `INC_RANS` with `SA` and `CFL_ADAPT`.
