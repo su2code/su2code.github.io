@@ -266,6 +266,34 @@ To describe the static thermodynamic pressure at an outlet, the format for `MARK
 MARKER_OUTLET = (outlet, 1e5)
 ```
 
+#### Backflow ####
+
+To describe the total conditions of the flow that enters through a pressure outlet (backflow), use the option `MARKER_OUTLET_BACKFLOW` in addition to `MARKER_OUTLET`. The format is the marker name, followed by the total temperature (in Kelvin `[K]`), the total pressure (in Pascal `[Pa]`) and the flow direction vector (the direction vector does not need to be normalized). Where the flow enters, the outlet acts as a total conditions inlet. Where the flow leaves, the static pressure of `MARKER_OUTLET` is imposed as usual.
+
+```
+MARKER_OUTLET = (outlet, 1e5)
+MARKER_OUTLET_BACKFLOW = (outlet, 300, 1.01e5, -1.0, 0.0, 0.0)
+```
+
+If the flow direction is `0.0, 0.0, 0.0`, the flow enters normal to the boundary. If the total pressure is `0.0`, it is computed from the static pressure of the outlet, such that the pressure is continuous when the flow reverses.
+
+If the total temperature is `0.0`, it is the average total temperature of the flow that leaves through the marker. The average is weighted by mass flow and updated at every iteration. If no flow leaves, the free-stream value is used. The total pressure is never averaged, because the outgoing total pressure would push the backflow in.
+
+For outlets with swirl, the tangential velocity of the backflow can be taken from the interior with `OUTLET_BACKFLOW_TYPE= INTERIOR_TANGENTIAL` (the default is `DIRECTION`). One entry per `MARKER_OUTLET_BACKFLOW` marker is needed, and the flow direction has to be zero:
+
+```
+MARKER_OUTLET_BACKFLOW = (outlet, 300, 0.0, 0.0, 0.0, 0.0)
+OUTLET_BACKFLOW_TYPE = (INTERIOR_TANGENTIAL)
+```
+
+**Note 1**: Without `MARKER_OUTLET_BACKFLOW`, the entropy and the tangential velocity of the backflow are taken from the interior, which can slow down convergence. If the backflow becomes supersonic, unsteady simulations stop with an error. Steady simulations limit it to sonic speed, and stop with an error if this limit is still active at the end.
+
+**Note 2**: The option is available for `EULER`, `NAVIER_STOKES` and `RANS`. It can also be used for `MARKER_RIEMANN` outlets of type `STATIC_PRESSURE` or `RADIAL_EQUILIBRIUM`.
+
+**Note 3**: The turbulence and species variables of the backflow are taken from the interior.
+
+**Note 4**: With `GRAVITY_FORCE= YES`, the total pressure is the value at z = 0 (y = 0 in 2D) and varies with height like the static pressure of the outlet. It does not vary with height for `RADIAL_EQUILIBRIUM`.
+
 ### Pressure Outlet (Incompressible) ###
 
 | Solver | Version | 
