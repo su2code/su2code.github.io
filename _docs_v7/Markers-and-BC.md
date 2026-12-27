@@ -268,7 +268,7 @@ MARKER_OUTLET = (outlet, 1e5)
 
 #### Backflow ####
 
-To describe the total conditions of the flow that enters through a pressure outlet (backflow), use the option `MARKER_OUTLET_BACKFLOW` in addition to `MARKER_OUTLET`. The format is the marker name, followed by the total temperature (in Kelvin `[K]`), the total pressure (in Pascal `[Pa]`) and the flow direction vector (the direction vector does not need to be normalized). Where the flow enters, the outlet acts as a total conditions inlet. Where the flow leaves, the static pressure of `MARKER_OUTLET` is imposed as usual.
+To describe the total conditions of the flow that enters through a pressure outlet (backflow), use the option `MARKER_OUTLET_BACKFLOW` in addition to `MARKER_OUTLET`. The format is the marker name, followed by the total temperature (in Kelvin `[K]`), the total pressure (in Pascal `[Pa]`) and the flow direction vector (the direction vector does not need to be normalized). Where the flow enters, the outlet acts as a total conditions inlet. Where the flow leaves, the static pressure of `MARKER_OUTLET` is imposed as usual. The normal speed of the entering flow, relative to the grid, is at most sonic.
 
 ```
 MARKER_OUTLET = (outlet, 1e5)
@@ -277,7 +277,7 @@ MARKER_OUTLET_BACKFLOW = (outlet, 300, 1.01e5, -1.0, 0.0, 0.0)
 
 If the flow direction is `0.0, 0.0, 0.0`, the flow enters normal to the boundary. If the total pressure is `0.0`, it is computed from the static pressure of the outlet, such that the pressure is continuous when the flow reverses.
 
-If the total temperature is `0.0`, it is the average total temperature of the flow that leaves through the marker. The average is weighted by mass flow and updated at every iteration. If no flow leaves, the free-stream value is used. The total pressure is never averaged, because the outgoing total pressure would push the backflow in.
+If the total temperature is `0.0`, it is computed from the average total enthalpy of the flow that leaves through the marker. For an ideal gas, this is the average total temperature. The average is weighted by mass flow and updated at every iteration. If no flow leaves, the free-stream value is used. The total pressure is never averaged, because the outgoing total pressure would push the backflow in.
 
 For outlets with swirl, the tangential velocity of the backflow can be taken from the interior with `OUTLET_BACKFLOW_TYPE= INTERIOR_TANGENTIAL` (the default is `DIRECTION`). One entry per `MARKER_OUTLET_BACKFLOW` marker is needed, and the flow direction has to be zero:
 
@@ -293,6 +293,8 @@ OUTLET_BACKFLOW_TYPE = (INTERIOR_TANGENTIAL)
 **Note 3**: The turbulence and species variables of the backflow are taken from the interior.
 
 **Note 4**: With `GRAVITY_FORCE= YES`, the total pressure is the value at z = 0 (y = 0 in 2D) and varies with height like the static pressure of the outlet. It does not vary with height for `RADIAL_EQUILIBRIUM`.
+
+**Note 5**: If the backflow state cannot be computed at a point, the outlet works there as without `MARKER_OUTLET_BACKFLOW`, and SU2 prints a warning that names the option. Then check the total conditions, the flow direction and the range of the fluid model.
 
 ### Pressure Outlet (Incompressible) ###
 
