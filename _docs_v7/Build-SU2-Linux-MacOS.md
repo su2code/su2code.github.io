@@ -138,6 +138,7 @@ Options can be passed to the script to enable or disable different features of S
 | `-Denable-mixedprec` | `false`      |    enable the use of single precision on linear solvers and preconditioners |
 | `-Denable-mlpcpp`    | `false` |  enable the use of multi-layer perceptrons for data-driven fluid models |
 | `-Denable-gprof`  | `false` |  enable profiling of SU2 through `gprof` |
+| `-Dmax-species`  | `20` |  maximum number of transported species equations (1 to 100); larger values increase memory use |
 
 For example to enable AD support pass the option to the `meson.py` script along with a value:
 ```
