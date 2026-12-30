@@ -71,7 +71,7 @@ The default value of `OUTPUT_FILES` is `(RESTART, PARAVIEW, SURFACE_PARAVIEW)`. 
 The output consists of:
 
 - `<VOLUME_FILENAME>.vtkhdf`: the master file, with the mesh and the list of time steps. Open this file in Paraview.
-- `<VOLUME_FILENAME>_<iteration>.h5`: the fields of one time step.
+- `<VOLUME_FILENAME>_<iteration>.h5`: the fields of one time step, with the time iteration in 5 digits (for example `flow_00010.h5`).
 
 Keep the files in the same folder, because the master file refers to the step files by name. The mesh coordinates are always in double precision. The fields are written in single precision, unless `VOLUME_OUTPUT_PRECISION= DOUBLE`.
 
