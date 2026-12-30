@@ -68,12 +68,12 @@ The wall function follows Nichols and Nelson (2004). At each time step or iterat
 1. SU2 takes the velocity at the node next to the wall node in the direction closest to the wall normal (see below), relative to the motion of the wall at that node, and keeps its tangential part.
 2. It solves Spalding's law of the wall for the friction velocity with a damped Newton method. The compressible solver uses the White–Christoph form, which includes compressibility and heat transfer. The incompressible solver uses the incompressible, adiabatic form.
 3. In the compressible solver, on walls that are not isothermal, the wall temperature used inside the law follows from the Crocco–Busemann relation (frictional heating). It is only an input of the wall model: the temperature of the wall node comes from the flow solution.
-4. It stores the wall shear stress from the law. On the edges that connect the wall node to interior nodes, the viscous flux is scaled so that the wall shear stress equals this value. The velocity at the wall stays zero (no-slip).
+4. It stores the wall shear stress from the law. On the edges that connect the wall node to interior nodes, the viscous flux is scaled so that the wall shear stress equals this value. The velocity at the wall node stays zero relative to the wall (no-slip).
 5. The turbulence solver sets its variables at the first interior node:
    - **SA**: ν̃ is found from the eddy viscosity of the law of the wall (Newton method on the fv1 relation).
    - **SST**: ω is the blend of the viscous-sublayer and log-layer values of Nichols and Nelson. k follows from ω and the eddy viscosity of the law of the wall. Both are relaxed with `WALLMODEL_RELFAC`.
 
-Where y+ is below `WALLMODEL_MINYPLUS`, the flow solver uses the normal no-slip wall, and the turbulence solver uses a zero-flux condition at that wall node: it does not set the usual wall values (ν̃ = 0 for SA; k = 0 and ω from the wall distance for SST). SU2 then prints how many points have a small y+. If the Newton method does not converge, SU2 prints a warning with the number of points.
+Where y+ is below `WALLMODEL_MINYPLUS`, the flow solver uses the normal no-slip wall, and the turbulence solver does not set the first interior node. At the wall node, the turbulence solver uses a zero-flux condition for any y+: with wall functions it does not set the usual wall values (ν̃ = 0 for SA; k = 0 and ω from the wall distance for SST). SU2 prints how many points have a small y+. If the Newton method does not converge, SU2 prints a warning with the number of points.
 
 The y+ in the output (`Y_PLUS`) is the y+ from the wall function on these markers.
 
@@ -139,10 +139,10 @@ All facts below are from the SU2 code, in the files `SU2_CFD/src/solvers/CNSSolv
 
 **Wall functions**
 
-- **Vertex-based grid.** Nichols and Nelson use the first cell center. SU2 uses the neighbour of the wall node whose direction is closest to the wall normal (the largest cosine over all edge neighbours). On thin or folded wall layers this neighbour can itself lie on a wall. The wall node itself stays on the wall with zero velocity. The law sets the stress on the edges from the wall node, not a slip velocity.
-- **Heat flux in the law.** In the compressible solver, the heat flux term of the White–Christoph law uses the `MARKER_HEATFLUX` value; on `MARKER_HEATTRANSFER` walls, the heat transfer coefficient times the difference between the given temperature and the wall temperature; heat fluxes set through the Python wrapper are used where present. On isothermal walls, SU2 sets this heat flux to zero inside the law and keeps the wall temperature fixed.
+- **Vertex-based grid.** Nichols and Nelson use the first cell center. SU2 uses the neighbour of the wall node whose direction is closest to the wall normal (the largest cosine over all edge neighbours). On thin or folded wall layers this neighbour can itself lie on a wall. The wall node itself stays on the wall, with zero velocity relative to the wall. The law sets the stress on the edges from the wall node, not a slip velocity.
+- **Heat flux in the law.** In the compressible solver, the heat flux term of the White–Christoph law uses the `MARKER_HEATFLUX` value, or the heat flux set through the Python wrapper on these walls. On `MARKER_HEATTRANSFER` walls, it uses the heat transfer coefficient times the difference between the given temperature and the wall temperature. The turbulence solver does not set its variables on heat transfer walls yet (step 5 above is skipped). On isothermal walls, SU2 sets this heat flux to zero inside the law and keeps the wall temperature fixed.
 - **Incompressible solver.** The law has no compressibility or heat transfer terms. Wall functions on a CHT interface stop with an error in the incompressible solver.
-- **Below `WALLMODEL_MINYPLUS`** the flow solver falls back to the no-slip wall. The turbulence solver then sets no wall condition at all at that node: ν̃ (SA) or k and ω (SST) at the wall are left free. A wall-resolved RANS sets ν̃ = 0, or k = 0 and a large ω, at the wall (to be reviewed).
+- **Below `WALLMODEL_MINYPLUS`** the flow solver falls back to the no-slip wall. The turbulence solver then sets neither the first interior node nor the wall node. The wall node has a zero-flux condition, so ν̃ (SA) or k and ω (SST) at the wall are left free. A wall-resolved RANS sets ν̃ = 0, or k = 0 and a large ω, at the wall (to be reviewed).
 - **Non-converged Newton method.** SU2 sets y+ = 30 at that point, computes the friction velocity from it, and sets the wall eddy viscosity to κ · 30 · μ. Up to version 8.6.0, SU2 used fixed values instead (friction velocity 1, eddy viscosity 1, in the units of the run). Watch for the warning message.
 - **SST ω and k.** ω follows Nichols and Nelson (eqs. 19–21). k = ω μt / ρ uses the density at the wall. A code comment asks whether this is right, because the paper writes ρ, not ρ_wall.
 
@@ -213,7 +213,7 @@ Tutorials with wall functions:
 ## Known limits
 
 - **List all viscous walls.** The turbulence solvers check one global flag: "does any marker have a wall function?" If yes, they apply the wall-function condition on every heat flux and isothermal wall, also on walls not listed in `MARKER_WALL_FUNCTIONS`. The flow solver applies the law of the wall only on the listed markers. A mix of listed and unlisted walls is therefore inconsistent (code, `CTurbSASolver::BC_HeatFlux_Wall`, `CTurbSSTSolver::BC_HeatFlux_Wall`).
-- **Small y+.** Below `WALLMODEL_MINYPLUS`, the turbulence variables at the wall get no boundary condition (see [What SU2 does differently](#what-su2-does-differently-from-the-literature)). A mesh with y+ much below 5 should be run without wall functions (to be reviewed).
+- **Small y+.** Below `WALLMODEL_MINYPLUS`, the turbulence solver sets neither the first interior node nor the wall node; the wall node has a zero-flux condition (see [What SU2 does differently](#what-su2-does-differently-from-the-literature)). A mesh with y+ much below 5 should be run without wall functions (to be reviewed).
 - **DG wall model types in RANS.** `EQUILIBRIUM_WALL_MODEL` passes the config check in a finite-volume RANS run, but the finite-volume flow solver ignores it. The turbulence solver still switches to its wall-function condition.
 - **Wall functions and roughness** cannot be combined.
 - **SA roughness and DES**: the SA source term ignores the roughness. Only the rough-wall condition and the eddy viscosity use it.
