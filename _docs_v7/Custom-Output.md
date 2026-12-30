@@ -75,7 +75,7 @@ The output consists of:
 
 Keep the files in the same folder, because the master file refers to the step files by name. The mesh coordinates are always in double precision. The fields are written in single precision, unless `VOLUME_OUTPUT_PRECISION= DOUBLE`.
 
-A restarted run continues the existing master file if the mesh and the `VOLUME_OUTPUT` fields are the same. The time steps from the restart iteration on are replaced. If the mesh or the fields differ, the existing master file is renamed to `<VOLUME_FILENAME>_before_<iteration>.vtkhdf` and a new series starts. When that name is in use, a number is appended (`_before_<iteration>_1`, ...). The renamed file keeps only the time steps before the restart iteration, because the restarted run writes its own step files under the same names.
+A restarted run continues the existing master file if the mesh, the `VOLUME_OUTPUT` fields and `VOLUME_OUTPUT_PRECISION` are the same. The time steps from the restart iteration on are replaced. If the mesh, the fields or the precision differ, the existing master file is renamed to `<VOLUME_FILENAME>_before_<iteration>.vtkhdf` and a new series starts. When that name is in use, a number is appended (`_before_<iteration>_1`, ...). The renamed file keeps only the time steps before the restart iteration, because the restarted run writes its own step files under the same names.
 
 ### Setting Output Fields ###
 
