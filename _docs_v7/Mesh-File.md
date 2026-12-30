@@ -142,6 +142,20 @@ MESH_FORMAT= CGNS
 
 It is important to note that SU2 will not use any specific boundary conditions that are embedded within the CGNS mesh. However, it *will* use the names given to each boundary as the marker tags. These marker tags are used to set the boundary conditions in the configuration file. Therefore, it is recommended that the user give names to each boundary in their mesh generation package before exporting to CGNS. If you do not know the number of markers or their tags within a CGNS file, you can simply attempt a simulation in SU2_CFD (leaving out the boundary information in the configuration file at first), and during the preprocessing stage, SU2 will read and print the names of all boundary markers to the console along with other grid information before throwing an error due to incomplete boundary definitions. The user can then incorporate these marker tags into the configuration file with the appropriate boundary conditions.
 
+The option `CGNS_MARKER_NAMES` selects where the marker tags come from. Boundary sections with the same name form one marker.
+
+| Value | Marker tag |
+|---|---|
+| `SECTION` (default) | Name of the boundary section, one marker per section. |
+| `BC` | Name of the boundary condition (`ZoneBC`) that covers the section. |
+| `FAMILY` | Name of the family of that boundary condition, or of the boundary condition if it has no family. |
+
+For example, a mesher can split a wing into the sections `tri_wing` and `quad_wing`. With `FAMILY` both become one marker `wing`, if their boundary condition is in the family `wing`.
+
+A section keeps its own name if the boundary conditions do not cover all its elements with one name, or if they are given by points. SU2 prints a warning for a section that is only partly covered or has several names. It also warns when one marker joins different boundary conditions.
+
+Meshes that SU2 writes get the resulting marker names.
+
  If needed, a converter from CGNS to the SU2 format has been built into SU2 (See the [inviscid wedge tutorial](/tutorials/Inviscid_Wedge)). 
 
 ## Third-Party Mesh Software
