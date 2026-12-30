@@ -51,6 +51,7 @@ SU2 can output the solution in several file formats. You can specify what files 
 | `PARAVIEW_MULTIBLOCK` | Binary Paraview .vtm format |
 | `PARAVIEW` | Binary Paraview .vtk format |
 | `PARAVIEW_ASCII` | ASCII Paraview .vtk format |
+| `PARAVIEW_HDF` | Time series in Paraview VTKHDF format, the mesh is stored once (see [below](#time-series-with-paraview_hdf)) |
 | `PARAVIEW_PARALLEL` | Binary Paraview .pvtu format, one .vtu piece per MPI rank (see the note below) |
 | `TECPLOT` | Binary Tecplot .szplt format |
 | `TECPLOT_ASCII` | ASCII Tecplot .dat format |
@@ -65,6 +66,18 @@ The default value of `OUTPUT_FILES` is `(RESTART, PARAVIEW, SURFACE_PARAVIEW)`. 
 
 **Note:** If you run SU2 in parallel you should always use binary output files to get the best performance.
 
+### Time Series with PARAVIEW_HDF ###
+
+`PARAVIEW_HDF` writes the volume solution of an unsteady problem as one time series. It requires `TIME_DOMAIN= YES` and a mesh whose coordinates do not change. Rotating or translating frames (`GRID_MOVEMENT= ROTATING_FRAME`, `STEADY_TRANSLATION`), gusts (`GRID_MOVEMENT= GUST`) and moving walls (`SURFACE_MOVEMENT= MOVING_WALL`) are allowed. SU2 must be built with CGNS support, which includes HDF5.
+
+The output consists of:
+
+- `<VOLUME_FILENAME>.vtkhdf`: the master file, with the mesh and the list of time steps. Open this file in Paraview. the vtkhdf file format is supported from Paraview v5.13 onward.
+- `<VOLUME_FILENAME>_<iteration>.h5`: the fields of one time step, with the time iteration in 5 digits (for example `flow_00010.h5`).
+
+Keep the files in the same folder, because the master file refers to the step files by name. The mesh coordinates are always in double precision. The fields are written in single precision, unless `VOLUME_OUTPUT_PRECISION= DOUBLE`.
+
+A restarted run continues the existing master file if the mesh, the `VOLUME_OUTPUT` fields and `VOLUME_OUTPUT_PRECISION` are the same. The time steps from the restart iteration on are replaced. If the mesh, the fields or the precision differ, the existing master file is renamed to `<VOLUME_FILENAME>_before_<iteration>.vtkhdf` and a new series starts. When that name is in use, a number is appended (`_before_<iteration>_1`, ...). The renamed file keeps only the time steps before the restart iteration, because the restarted run writes its own step files under the same names.
 **Note:** `PARAVIEW_PARALLEL` and `SURFACE_PARAVIEW_PARALLEL` write a `.pvtu` file and a folder with one `.vtu` piece per MPI rank. ParaView can then read the pieces in parallel. Points on the boundary between two pieces are written in both pieces, and they are not marked as ghost points. So statistics over points count them more than once, and filters such as Extract Surface, or transparency, show the faces between pieces. In a serial ParaView session, the Clean to Grid filter merges these points.
 
 ### Setting Output Fields ###
