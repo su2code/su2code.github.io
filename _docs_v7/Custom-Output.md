@@ -52,11 +52,13 @@ SU2 can output the solution in several file formats. You can specify what files 
 | `PARAVIEW` | Binary Paraview .vtk format |
 | `PARAVIEW_ASCII` | ASCII Paraview .vtk format |
 | `PARAVIEW_HDF` | Time series in Paraview VTKHDF format, the mesh is stored once (see [below](#time-series-with-paraview_hdf)) |
+| `PARAVIEW_PARALLEL` | Binary Paraview .pvtu format, one .vtu piece per MPI rank (see the note below) |
 | `TECPLOT` | Binary Tecplot .szplt format |
 | `TECPLOT_ASCII` | ASCII Tecplot .dat format |
 | `SURFACE_CSV` | Surface values in CSV format (includes all markers set with `MARKER_PLOTTING`) |
 | `SURFACE_PARAVIEW` | Surface values in binary Paraview .vtk format (includes all markers set with `MARKER_PLOTTING`)|
 | `SURFACE_PARAVIEW_ASCII` | Surface values in ASCII Paraview .vtk format (includes all markers set with `MARKER_PLOTTING`)|
+| `SURFACE_PARAVIEW_PARALLEL` | Surface values in binary Paraview .pvtu format, one .vtu piece per MPI rank (includes all markers set with `MARKER_PLOTTING`)|
 | `SURFACE_TECPLOT` | Surface values in binary Tecplot .szplt format (includes all markers set with `MARKER_PLOTTING`)|
 | `SURFACE_TECPLOT_ASCII` | Surface values in ASCII Tecplot .dat format (includes all markers set with `MARKER_PLOTTING`)|
 
@@ -76,6 +78,7 @@ The output consists of:
 Keep the files in the same folder, because the master file refers to the step files by name. The mesh coordinates are always in double precision. The fields are written in single precision, unless `VOLUME_OUTPUT_PRECISION= DOUBLE`.
 
 A restarted run continues the existing master file if the mesh, the `VOLUME_OUTPUT` fields and `VOLUME_OUTPUT_PRECISION` are the same. The time steps from the restart iteration on are replaced. If the mesh, the fields or the precision differ, the existing master file is renamed to `<VOLUME_FILENAME>_before_<iteration>.vtkhdf` and a new series starts. When that name is in use, a number is appended (`_before_<iteration>_1`, ...). The renamed file keeps only the time steps before the restart iteration, because the restarted run writes its own step files under the same names.
+**Note:** `PARAVIEW_PARALLEL` and `SURFACE_PARAVIEW_PARALLEL` write a `.pvtu` file and a folder with one `.vtu` piece per MPI rank. ParaView can then read the pieces in parallel. Points on the boundary between two pieces are written in both pieces, and they are not marked as ghost points. So statistics over points count them more than once, and filters such as Extract Surface, or transparency, show the faces between pieces. In a serial ParaView session, the Clean to Grid filter merges these points.
 
 ### Setting Output Fields ###
 

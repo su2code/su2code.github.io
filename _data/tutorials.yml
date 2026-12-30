@@ -7,6 +7,7 @@
   tutorials:
   - Inviscid_Bump
   - Inviscid_Wedge
+  - Sod_Shock_Tube
   - Inviscid_ONERAM6
   - Laminar_Flat_Plate
   - Laminar_Cylinder
@@ -54,6 +55,7 @@
    - Inc_Laminar_Diffusion_Flame
    - Inc_Combustion
    - TFC_python
+   - P1_radiation_python
 
 - title: Design Features
   tutorials:
@@ -64,6 +66,11 @@
   - Unsteady_Shape_Opt_NACA0012
   - Species_Transport
   - Inc_Turbulent_Bend_Opt
+
+- title: Mesh Adaptation
+  tutorials:
+  - Adaptive_Metric_Builtin_Sensors
+  - Adaptive_Metric_Custom_Sensor
 
 - title: Workflow Setup
   tutorials:

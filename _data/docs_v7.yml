@@ -1,6 +1,7 @@
 - title: Introduction to SU2
   docs_v7:
   - home
+  - Capabilities
   - Using-the-Documentation
   - contribute
 
@@ -33,6 +34,7 @@
   - Theory
   - Streamwise-Periodicity
   - Thermochemical-Nonequilibrium
+  - Metric-Based-Mesh-Adaptation
 
 - title: Users Guide
   docs_v7:
@@ -47,6 +49,7 @@
   - Custom-Output
   - Linear-Solvers-and-Preconditioners
   - Multizone
+  - Adaptive-Metric
   - Execution
 
 - title: Physical Models
