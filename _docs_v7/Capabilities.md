@@ -109,7 +109,7 @@ These limits apply to the version this page was checked against.
 | LES with subgrid models | Only in the discontinuous Galerkin solver. The finite volume solvers offer hybrid RANS/LES. |
 | Transition model (LM) | No adjoint. |
 | NEMO (nonequilibrium) solver | No turbulence models. No adjoint. |
-| Combustion models | Flamelet and Cantera models work with the incompressible (low-Mach) solver only. |
+| Combustion models | The flamelet model works with the incompressible (low-Mach) solver only. With the compressible solver, Cantera has no spark ignition. No adjoint with Cantera. |
 | Radiation | Incompressible solver only. |
 | Pressure-based incompressible solver | No multigrid, no periodic boundaries and no adjoint. Unsteady runs need dual time stepping. |
 | Continuous adjoint | Compressible solver only. With turbulence, only the SA model. |
