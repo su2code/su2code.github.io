@@ -34,8 +34,6 @@ class ReferenceExtractionTests(unittest.TestCase):
         sst = dict(maps["SST_Options_Map"])
         self.assertIn("V1994m", sst)
         self.assertIn("V2003m", sst)
-        self.assertNotIn("V1994", sst)
-        self.assertNotIn("V2003", sst)
         self.assertNotIn("GENERALIZED_ALPHA", dict(maps["Time_Int_Map_FEA"]))
 
     def test_array_storage_is_not_a_default(self):

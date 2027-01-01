@@ -54,7 +54,7 @@ HOWTO_ORDER = [
 ]
 
 # Folders of the website that are only downloads; the test site links to the real site instead.
-HEAVY_FOLDERS = ["documents", "download", "emails"]
+HEAVY_FOLDERS = ["documents", "emails"]
 
 # Upper case words followed by "=" in the docs that are not configuration options
 # (keywords of the SU2 mesh format, etc.).

@@ -12,12 +12,14 @@ _iub.csConfiguration = {"enableRemoteConsent":true,"lang":"en","siteId":1608752,
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <title>{% if page.title %}{{ page.title }}{% else %}{{ site.title }}{% endif %}</title>
-    <meta name="description" content="{% if page.excerpt %}{{ page.excerpt | strip_html | strip_newlines | truncate: 160 }}{% else %}{{ site.description }}{% endif %}">
+    {% assign excerpt = page.excerpt | strip_html | normalize_whitespace | escape_once %}{% if page.description %}{% assign description = page.description | escape_once %}{% elsif excerpt.size > 60 %}{% assign description = excerpt | truncate: 200 %}{% elsif page.title %}{% assign description = page.title | append: ". " | append: site.description | normalize_whitespace | escape_once %}{% else %}{% assign description = site.description | normalize_whitespace | escape_once %}{% endif %}
+    <meta name="description" content="{{ description }}">{% if page.collection == "docs" %}
+    <meta name="robots" content="noindex">{% endif %}
 
     <link rel="stylesheet" href="{{ "/css/main.css" | relative_url}}">
     <link rel="shortcut icon" href="{{ "/favicon.ico?1" | relative_url }}">
 
-    <link rel="canonical" href="{{ page.url | replace:'index.html','' | relative_url }}">
+    <link rel="canonical" href="{{ page.url | replace:'index.html','' | prepend: site.url }}">
     <link rel="alternate" type="application/rss+xml" title="{{ site.title }}" href="{{ "/feed.xml" | relative_url }}" />
 
     <!-- Load Font Awesome 5 or 6 -->
@@ -25,4 +27,28 @@ _iub.csConfiguration = {"enableRemoteConsent":true,"lang":"en","siteId":1608752,
 
     <!-- Place your kit's code here -->
     <script src="https://kit.fontawesome.com/f17953d81d.js" crossorigin="anonymous"></script>
+{% if page.url == "/" or page.url == "/index.html" %}
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "SU2",
+      "alternateName": "Stanford University Unstructured",
+      "description": {{ site.description | normalize_whitespace | jsonify }},
+      "url": "https://su2code.github.io/",
+      "applicationCategory": "Computational fluid dynamics software",
+      "operatingSystem": "Linux, macOS, Windows",
+      "license": "https://www.gnu.org/licenses/old-licenses/lgpl-2.1.html",
+      "isAccessibleForFree": true,
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "downloadUrl": "https://su2code.github.io/download.html",
+      "releaseNotes": "https://github.com/su2code/SU2/releases",
+      "citation": "https://doi.org/10.2514/1.J053813",
+      "sameAs": [
+        "https://github.com/su2code/SU2",
+        "https://en.wikipedia.org/wiki/SU2_(software)",
+        "https://www.wikidata.org/wiki/Q16250780"
+      ]
+    }
+    </script>{% endif %}
 </head>
