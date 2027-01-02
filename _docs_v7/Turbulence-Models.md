@@ -12,6 +12,7 @@ A RANS simulation does not resolve turbulent eddies. A turbulence model adds tra
 - [Select a model](#select-a-model)
 - [Spalart-Allmaras (SA)](#spalart-allmaras-sa)
 - [Shear Stress Transport (SST)](#shear-stress-transport-sst)
+- [Generalized k-omega (GEKO)](#generalized-k-omega-geko)
 - [What SU2 does differently from the literature](#what-su2-does-differently-from-the-literature)
 - [Free-stream and inlet values](#free-stream-and-inlet-values)
 - [Verification and test cases](#verification-and-test-cases)
@@ -135,6 +136,7 @@ With the SST hybrid RANS/LES variants (`HYBRID_RANSLES= SST_*`, [PR #2150](https
 | Keyword | Effect | TMR name |
 | --- | --- | --- |
 | `SUSTAINING` | Controlled decay: keeps k and omega from decaying below their free-stream values. | [SST-sust](https://tmbwg.github.io/turbmodels/sst.html#sst-sust) |
+| `GEKO` | Replaces SST by the [generalized k-omega model](#generalized-k-omega-geko). Combines only with `KATO-LAUNDER`, `DIMENSIONLESS_LIMIT` and `TMR_FREESTREAM`. | none |
 | `DIMENSIONLESS_LIMIT` | Sets the lower limits of k and omega relative to their free-stream values (see below). | none |
 | `NONE` | No effect. | none |
 
@@ -160,6 +162,30 @@ Original papers:
 - SST-KL: M. Kato and B. E. Launder, 9th Symposium on Turbulent Shear Flows, Kyoto, 1993, paper 10-4.
 - SST-sust: P. R. Spalart and C. L. Rumsey, "Effective Inflow Conditions for Turbulence Models in Aerodynamic Calculations", AIAA Journal 45(10), 2007, pp. 2544-2553.
 
+## Generalized k-omega (GEKO)
+
+Select it with `KIND_TURB_MODEL= SST` and `SST_OPTIONS= GEKO`. GEKO is a two-equation k-omega model with free coefficients. They tune separation, near-wall behaviour and free shear flows, and keep the flat plate boundary layer nearly unchanged. It uses the same variables, boundary conditions, restart files and free-stream options as SST.
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| `GEKO_COEFFICIENTS` | `(1.75, 0.5, 0.0, 1.0)` | C_SEP, C_NW, C_MIX and C_JET (see below). Fewer values may be given; the others keep their default. |
+| `GEKO_C_CORNER` | `0.0` | Corner flow correction: a quadratic stress term, like QCR for SA. It produces the secondary flow in corners, which linear models cannot. `1.0` is the usual value. |
+| `GEKO_C_CURV` | `0.0` | Streamline curvature correction of the production terms (Spalart-Shur form). `1.0` is the usual value. |
+| `GEKO_LIMIT_CROSS_DIFFUSION` | `NO` | `YES` bounds the negative cross-diffusion term by half of the omega destruction. This is not part of the published model. Use it if omega falls to its lower limit and a case does not converge. |
+
+| Coefficient | Increase it to |
+| --- | --- |
+| C_SEP | Predict earlier and larger separation. It must be positive. Typical range 0.7 to 2.5. |
+| C_NW | Change the near-wall region of non-equilibrium flows. Typical range -2 to 2. |
+| C_MIX | Increase the spreading of free shear layers. It acts outside boundary layers only. |
+| C_JET | Reduce the spreading of round jets. Typical range 0 to 1. |
+
+With C_SEP = 1, C_NW = 1 and C_MIX = 0 the model is the standard k-epsilon model written in terms of omega. Calibrate the coefficients on flows similar to yours: a value that improves one separated flow can make another one worse.
+
+The volume output group `GEKO` writes the blending functions of the model.
+
+Original paper: F. R. Menter and A. Matyushenko, "Generalized k-omega (GEKO) Two-Equation Turbulence Model", AIAA Journal 63(11), 2025, pp. 4590-4606.
+
 ## What SU2 does differently from the literature
 
 This section lists where SU2 departs from the TMR definitions, or where the SU2 defaults differ from what the TMR calls "standard".
@@ -182,7 +208,7 @@ This section lists where SU2 departs from the TMR definitions, or where the SU2 
 - **Sustaining terms.** The TMR adds the sustaining terms to the sources. SU2 instead takes the larger of the production and the sustaining term, for k and for omega. Where production is larger, the model is unchanged. The ambient values are the free-stream k and omega that SU2 computes from `FREESTREAM_TURBULENCEINTENSITY` and `FREESTREAM_TURB2LAMVISCRATIO` (see below). The TMR recommends specific ambient values; SU2 does not set them for you. <!-- turb_sources.hpp:978-989 -->
 - **Compressibility corrections replace the production keyword.** In the code, `COMPRESSIBILITY-WILCOX` and `COMPRESSIBILITY-SARKAR` overwrite the production setting. If you combine them with `VORTICITY`, `KATO-LAUNDER` or `UQ`, SU2 gives no error, but the production uses the strain rate. The start-up message shows only the compressibility correction. With `UQ`, the mean flow stress tensor is still perturbed. Do not combine the two groups. <!-- option_structure.hpp:1193-1210; turb_sources.hpp:926-959; flow_diffusion.cpp:132 -->
 - **Lower limits of k and omega.** By default SU2 keeps k above 1e-10 and omega above 1e-4 (in the non-dimensional units of the solver). With `DIMENSIONLESS_LIMIT`, the limits become `LOWER_LIMIT_K_FACTOR` (default `1e-15`) times the free-stream k and `LOWER_LIMIT_OMEGA_FACTOR` (default `1e-05`) times the free-stream omega. <!-- CTurbSSTSolver.cpp:130-143; CConfig.cpp:1536-1538 -->
-- **No curvature correction.** SST-RC and similar variants are not implemented.
+- **No curvature correction.** SST-RC and similar variants are not implemented. [GEKO](#generalized-k-omega-geko) has one.
 
 ## Free-stream and inlet values
 
@@ -247,6 +273,8 @@ Tutorials:
 
 - Only SA and SST are available. There are no k-epsilon, Reynolds stress or algebraic models.
 - SST has no unmodified (non-"m") form and no curvature correction.
+- The thermochemical nonequilibrium (NEMO) solver has no turbulence models. SU2 stops with an error if one is set.
+- GEKO is not available with transition models or hybrid RANS/LES, and its curvature correction is not available in a rotating frame.
 - The SST compressibility corrections work only with `SOLVER= RANS`.
 - Some SA combinations need `EXPERIMENTAL`. Results with those combinations are not verified against the TMR.
 - `FEM_RANS` (the high-order finite element solver) does not use these models.
