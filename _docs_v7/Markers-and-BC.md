@@ -61,8 +61,9 @@ A symmetry wall is defined with the `MARKER_SYM` option. Only the marker name ha
 
 The Finite Volume (FVM) solvers, i.e. not the `FEM_*` solvers, use the same flow condition for `MARKER_SYM` and `MARKER_EULER`: the fluid can slide along the boundary but not pass through it. The two options are still not interchangeable:
 
-- Use `MARKER_SYM` only for flat symmetry planes. SU2 prints a warning if the marker is not a single plane (a straight line in 2D).
+- Use `MARKER_SYM` only for flat symmetry planes. The FVM solvers print a warning if the marker is not a single plane (a straight line in 2D).
 - Use `MARKER_EULER` for curved slip walls. SU2 does not compute forces on `MARKER_SYM`, and multigrid treats only `MARKER_EULER` as a curved wall when it builds the coarse grids.
+- In mesh deformation with `SU2_DEF`, points on `MARKER_SYM` can slide in the symmetry plane. Points on `MARKER_EULER` stay fixed, unless the marker is deformed itself.
 
 ```
 MARKER_SYM = (Symmetry_Wall1, Symmetry_Wall2, ...)
