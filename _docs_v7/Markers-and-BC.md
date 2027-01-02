@@ -43,7 +43,7 @@ The term *Marker* refers to a named entity in your mesh file. Boundary condition
 
 An Euler wall for inviscid flow is defined with the `MARKER_EULER` option. It can also be used as a slip wall in viscous flow. Only the marker name has to be given for this option.
 
-For all Finite Volume (FVM) solvers, i.e. not the `FEM_*` solvers, its implementation is identical to `MARKER_SYM` solvers and both options can be used interchangeably.
+The wall can be flat or curved. For flat symmetry planes, use `MARKER_SYM` (see [Symmetry Wall](#symmetry-wall)).
 
 ```
 MARKER_EULER = (Euler_Wall1, Euler_Wall2, ...)
@@ -57,9 +57,13 @@ MARKER_EULER = (Euler_Wall1, Euler_Wall2, ...)
 | --- | --- |
 | `EULER`, `NAVIER_STOKES`, `RANS`, `INC_EULER`, `INC_NAVIER_STOKES`, `INC_RANS`, `FEM_EULER`, `FEM_NAVIER_STOKES` | 7.0.0 |
 
-A symmetry wall is defined with using the `MARKER_SYM` option. Only the marker name has to be given for this option.
+A symmetry wall is defined with the `MARKER_SYM` option. Only the marker name has to be given for this option.
 
-For all Finite Volume (FVM) solvers, i.e. not the `FEM_*` solvers, its implementation is identical to `MARKER_SYM` solvers and both options can be used interchangeably.
+The Finite Volume (FVM) solvers, i.e. not the `FEM_*` solvers, use the same flow condition for `MARKER_SYM` and `MARKER_EULER`: the fluid can slide along the boundary but not pass through it. The two options are still not interchangeable:
+
+- Use `MARKER_SYM` only for flat symmetry planes. The FVM solvers print a warning if the marker is not a single plane (a straight line in 2D).
+- Use `MARKER_EULER` for curved slip walls. SU2 does not compute forces on `MARKER_SYM`, and multigrid treats only `MARKER_EULER` as a curved wall when it builds the coarse grids.
+- In mesh deformation with `SU2_DEF`, points on `MARKER_SYM` can slide in the symmetry plane. Points on `MARKER_EULER` stay fixed, unless the marker is deformed itself.
 
 ```
 MARKER_SYM = (Symmetry_Wall1, Symmetry_Wall2, ...)
